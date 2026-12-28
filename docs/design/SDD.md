@@ -203,7 +203,7 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 
 | Profile Spring | Cơ sở dữ liệu | Mục đích | Lệnh chạy gợi ý |
 | :--- | :--- | :--- | :--- |
-| **`default`** *(chính)* | **PostgreSQL** (`${DB_URL:jdbc:postgresql://localhost:5432/childstore}`) | Chạy ứng dụng & trình diễn (`docker compose up -d` trước khi chạy) | `.\mvnw.cmd spring-boot:run` |
+| **`default`** *(chính)* | **PostgreSQL** (`${DB_URL:jdbc:postgresql://localhost:5432/childstore}`) | Chạy ứng dụng & trình diễn; có thể dùng PostgreSQL cài trực tiếp hoặc khởi động bằng Docker Compose | `.\mvnw.cmd spring-boot:run` |
 | **`test`** *(kiểm thử)* | H2 in-memory hoặc Testcontainers PostgreSQL | Chạy bộ kiểm thử tự động độc lập, không ảnh hưởng dữ liệu thật | `.\mvnw.cmd test` |
 
 **Biến môi trường cấu hình (Slot cấu hình ngoài Git — `CON-04`):**

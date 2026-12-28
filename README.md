@@ -111,14 +111,13 @@ Truy cập nhanh bộ tài liệu yêu cầu (**D01**), thiết kế (**SDD — 
 
 ## 6. Chạy ứng dụng
 
-Yêu cầu JDK 25 và Docker Desktop. Maven Wrapper sẽ tự tải Maven khi chạy lần đầu:
+Yêu cầu JDK 25 và PostgreSQL 17 đang chạy tại `localhost:5432`, với database `childstore` và tài khoản `childstore`. PostgreSQL có thể cài trực tiếp trên Windows; **Docker không bắt buộc**. Maven Wrapper sẽ tự tải Maven khi chạy lần đầu.
 
 ```powershell
-docker compose up -d
 .\mvnw.cmd spring-boot:run
 ```
 
-Mở `http://localhost:8080`. Chạy kiểm thử bằng `.\mvnw.cmd test`. Có thể cấu hình kết nối PostgreSQL qua biến môi trường; `.env.example` là mẫu cho Docker Compose, không chứa thông tin xác thực dùng thật.
+Mở `http://localhost:8080`; trang khởi đầu hiện công khai, các tuyến ứng dụng khác yêu cầu đăng nhập. Chạy kiểm thử bằng `.\mvnw.cmd test` (dùng H2, không cần PostgreSQL). Kết nối database đọc từ biến môi trường `DB_URL`, `DB_USERNAME` và `DB_PASSWORD`; không lưu mật khẩu thật vào Git. Nếu muốn dùng Docker thay cho PostgreSQL cài trực tiếp, có thể chạy `docker compose up -d`; `.env.example` chỉ là mẫu cấu hình Compose.
 
 Project hiện là bộ khung khởi tạo; các nghiệp vụ bán hàng, quản lý sản phẩm và phân quyền sẽ được triển khai tiếp.
 
