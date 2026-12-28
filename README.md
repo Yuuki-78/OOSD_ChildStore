@@ -117,7 +117,7 @@ Yêu cầu JDK 25 và PostgreSQL 17 đang chạy tại `localhost:5432`, với d
 .\mvnw.cmd spring-boot:run
 ```
 
-Mở `http://localhost:8080`; trang khởi đầu hiện công khai, các tuyến ứng dụng khác yêu cầu đăng nhập. Chạy kiểm thử bằng `.\mvnw.cmd test` (dùng H2, không cần PostgreSQL). Kết nối database đọc từ biến môi trường `DB_URL`, `DB_USERNAME` và `DB_PASSWORD`; không lưu mật khẩu thật vào Git. Nếu muốn dùng Docker thay cho PostgreSQL cài trực tiếp, có thể chạy `docker compose up -d`; `.env.example` chỉ là mẫu cấu hình Compose.
+Mở `http://localhost:8080`; trang khởi đầu hiện công khai, các tuyến ứng dụng khác yêu cầu đăng nhập. Chạy kiểm thử bằng `.\mvnw.cmd test` (dùng H2, không cần PostgreSQL). Kết nối database đọc từ biến môi trường `DB_URL`, `DB_USERNAME` và `DB_PASSWORD`; không lưu mật khẩu thật vào Git. Du an khong su dung Docker hoac Testcontainers. `.env.example` chi danh sach bien de ket noi PostgreSQL 16/17 cai dat cuc bo.
 
 Project hiện là bộ khung khởi tạo; các nghiệp vụ bán hàng, quản lý sản phẩm và phân quyền sẽ được triển khai tiếp.
 
