@@ -1,0 +1,118 @@
+@startuml seq_sales_checkout
+autonumber
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+
+<style>
+sequenceDiagram {
+    participant {
+        Padding 10
+    }
+}
+</style>
+
+skinparam actor {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+}
+skinparam participant {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+}
+skinparam boundary {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+}
+skinparam control {
+    BackgroundColor #E2E8F0
+    BorderColor #1E293B
+}
+skinparam entity {
+    BackgroundColor #EEF2FF
+    BorderColor #4338CA
+}
+
+actor "Nhân viên\nbán hàng" as Staff
+boundary "PosController" as Ctrl
+control "SalesCheckoutFacade\n<<Facade>>" as Facade
+control "InventoryService" as InvSvc
+entity "UniqueInventory\n<<framework>>" as Inv
+control "OrderManagement\n<<framework>>" as OrdMgmt
+control "SimulatedPaymentStrategy\n<<Strategy>>" as PayStrat
+entity "Cart\n<<session>>" as Cart
+
+Staff -> Ctrl : Xác nhận thanh toán\n(paymentType, cashGiven, simulateFail)
+activate Ctrl
+Ctrl -> Facade : checkout(cart, request, currentUser)
+activate Facade
+
+Facade -> Cart : Kiểm tra giỏ không rỗng & tính lại\ntổng tiền từ giá niêm yết (BR-04)
+activate Cart
+Cart --> Facade : danh sách dòng hàng & totalVnd
+deactivate Cart
+
+Facade -> InvSvc : lockAndCheckStock(cart)
+activate InvSvc
+InvSvc -> Inv : Khóa bản ghi tồn kho\nvà kiểm tra trạng thái ACTIVE (BR-02, BR-15)
+activate Inv
+Inv --> InvSvc : số lượng tồn hiện tại
+deactivate Inv
+
+alt Thiếu tồn kho hoặc sản phẩm NGỪNG KINH DOANH
+    InvSvc --> Facade : ném ngoại lệ nghiệp vụ
+    deactivate InvSvc
+    Facade --> Ctrl : từ chối giao dịch (giữ nguyên giỏ)
+    Ctrl --> Staff : Hiển thị lý do & số tồn còn lại
+else Đủ tồn kho và toàn bộ sản phẩm hợp lệ
+    activate InvSvc
+    InvSvc --> Facade : hợp lệ (đang giữ khóa)
+    deactivate InvSvc
+
+    Facade -> OrdMgmt : Tạo Order trạng thái OPEN\n(lưu snapshot đơn giá BR-08)
+    activate OrdMgmt
+    OrdMgmt --> Facade : order (OPEN)
+    deactivate OrdMgmt
+
+    Facade -> PayStrat : process(totalVnd, request)
+    activate PayStrat
+    PayStrat --> Facade : paymentResult
+    deactivate PayStrat
+
+    alt Thanh toán mô phỏng thất bại
+        Facade -> OrdMgmt : cancelOrder(order) -> CANCELED
+        activate OrdMgmt
+        OrdMgmt --> Facade : đã hủy (không trừ tồn)
+        deactivate OrdMgmt
+        Facade --> Ctrl : báo lỗi thanh toán (giữ nguyên giỏ)
+        Ctrl --> Staff : Thông báo thanh toán thất bại
+    else Thanh toán mô phỏng thành công
+        Facade -> OrdMgmt : payOrder(order) -> PAID
+        activate OrdMgmt
+        OrdMgmt --> Facade : PAID
+        deactivate OrdMgmt
+
+        Facade -> OrdMgmt : completeOrder(order) -> COMPLETED
+        activate OrdMgmt
+        OrdMgmt -> Inv : Trừ tồn kho từng dòng hàng (BR-07)
+        activate Inv
+        Inv --> OrdMgmt : đã cập nhật tồn kho
+        deactivate Inv
+        OrdMgmt --> Facade : order (COMPLETED)
+        deactivate OrdMgmt
+
+        Facade -> Cart : clear()
+        activate Cart
+        Cart --> Facade : đã làm trống giỏ
+        deactivate Cart
+
+        Facade --> Ctrl : order (COMPLETED)
+        deactivate Facade
+        Ctrl --> Staff : Hiển thị hóa đơn hoàn tất
+        deactivate Ctrl
+    end
+end
+
+@enduml

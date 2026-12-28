@@ -1,0 +1,83 @@
+@startuml seq_stock_import
+autonumber
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign center
+
+<style>
+sequenceDiagram {
+    participant {
+        Padding 12
+    }
+}
+</style>
+
+skinparam actor {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+}
+skinparam boundary {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+}
+skinparam control {
+    BackgroundColor #E2E8F0
+    BorderColor #1E293B
+}
+skinparam entity {
+    BackgroundColor #EEF2FF
+    BorderColor #4338CA
+}
+
+actor "Quản lý\ncửa hàng" as Manager
+boundary "SecurityFilter\n(Spring Security)" as Sec
+boundary "InventoryController" as Ctrl
+control "InventoryService" as InvSvc
+entity "ToyCatalogRepository\n<<framework>>" as CatRepo
+entity "UniqueInventory\n<<framework>>" as Inv
+entity "StockImportRepository" as ImpRepo
+
+Manager -> Sec : Gửi yêu cầu nhập hàng\n(productId, quantity, note)
+activate Sec
+
+alt Không có quyền Quản lý (ROLE_MANAGER)
+    Sec --> Manager : Từ chối truy cập (403 Forbidden)
+else Có quyền Quản lý hợp lệ
+    Sec -> Ctrl : Chuyển tiếp yêu cầu
+    deactivate Sec
+    activate Ctrl
+    Ctrl -> InvSvc : importStock(productId, quantity, manager, note)
+    activate InvSvc
+
+    InvSvc -> CatRepo : findById(productId)
+    activate CatRepo
+    CatRepo --> InvSvc : product / rỗng
+    deactivate CatRepo
+
+    alt Không tìm thấy sản phẩm hoặc quantity <= 0
+        InvSvc --> Ctrl : ném ngoại lệ dữ liệu không hợp lệ
+        deactivate InvSvc
+        Ctrl --> Manager : Báo lỗi rõ ràng (giữ nguyên tồn kho)
+    else Sản phẩm tồn tại và quantity >= 1
+        activate InvSvc
+        InvSvc -> Inv : Cộng dồn quantity vào UniqueInventoryItem
+        activate Inv
+        Inv --> InvSvc : số lượng tồn mới
+        deactivate Inv
+
+        InvSvc -> ImpRepo : save(StockImportRecord bất biến)
+        activate ImpRepo
+        ImpRepo --> InvSvc : savedRecord
+        deactivate ImpRepo
+
+        InvSvc -> InvSvc : Cập nhật danh sách cảnh báo (EX-03)
+        InvSvc --> Ctrl : savedRecord & số tồn mới
+        deactivate InvSvc
+        Ctrl --> Manager : Thông báo nhập hàng thành công
+        deactivate Ctrl
+    end
+end
+
+@enduml

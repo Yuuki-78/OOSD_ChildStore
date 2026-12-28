@@ -1,0 +1,89 @@
+@startuml usecase_diagram
+left to right direction
+
+skinparam shadowing false
+skinparam dpi 200
+skinparam actorStyle stickman
+skinparam packageStyle rectangle
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam nodesep 20
+skinparam ranksep 85
+skinparam roundcorner 8
+
+skinparam actor {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+    FontColor #0F172A
+    FontSize 13
+}
+
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor #1E293B
+    FontColor #0F172A
+    FontSize 14
+    FontStyle bold
+}
+
+skinparam usecase {
+    BackgroundColor #F8FAFC
+    BorderColor #334155
+    FontColor #0F172A
+    FontSize 12
+    ArrowColor #334155
+    Padding 8
+}
+
+together {
+    actor "Nhân viên bán hàng" as Staff
+    actor "Quản lý cửa hàng" as Manager
+}
+
+Manager -l-|> Staff
+
+rectangle "Hệ thống Quản lý Cửa hàng Đồ chơi Trẻ em (OOSD_ChildStore)" {
+    usecase "UC-01\nĐăng nhập" as UC01
+    usecase "UC-02\nĐăng xuất" as UC02
+    usecase "UC-03\nTìm kiếm và xem\nsản phẩm đồ chơi" as UC03
+    usecase "UC-04\nLọc sản phẩm theo\nthuộc tính đồ chơi" as UC04
+    usecase "UC-05\nXem tồn kho\nsản phẩm" as UC05
+    usecase "UC-06\nThực hiện bán hàng\ntại quầy" as UC06
+    usecase "UC-07\nLập và cập nhật\ngiỏ hàng" as UC07
+    usecase "UC-08\nThanh toán mô phỏng\nvà lưu đơn hàng" as UC08
+    usecase "UC-09\nTra cứu lịch sử\nđơn hàng" as UC09
+
+    usecase "UC-10\nQuản lý thông tin\nsản phẩm đồ chơi" as UC10
+    usecase "UC-11\nNhập thêm hàng\nvào kho" as UC11
+    usecase "UC-12\nXem lịch sử\nnhập kho" as UC12
+    usecase "UC-13\nXem cảnh báo sản phẩm\nsắp hết hàng" as UC13
+}
+
+UC01 -[hidden]r- UC02
+UC02 -[hidden]r- UC03
+UC03 -[hidden]r- UC05
+UC05 -[hidden]r- UC06
+UC06 -[hidden]r- UC09
+UC09 -[hidden]r- UC10
+UC10 -[hidden]r- UC11
+UC11 -[hidden]r- UC12
+UC12 -[hidden]r- UC13
+UC08 -[hidden]r- UC07
+
+Staff -- UC01
+Staff -- UC02
+Staff -- UC03
+Staff -- UC05
+Staff -- UC06
+Staff -- UC09
+
+Manager -- UC10
+Manager -- UC11
+Manager -- UC12
+Manager -- UC13
+
+UC03 <.. UC04 : <<extend>>
+UC06 ..> UC07 : <<include>>
+UC06 ..> UC08 : <<include>>
+
+@enduml

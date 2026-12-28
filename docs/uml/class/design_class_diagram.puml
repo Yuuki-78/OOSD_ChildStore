@@ -1,0 +1,177 @@
+@startuml design_class_diagram
+top to bottom direction
+hide circle
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam nodesep 28
+skinparam ranksep 42
+skinparam roundcorner 6
+
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor #334155
+    FontColor #0F172A
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam package<<framework>> {
+    BackgroundColor #EEF2FF
+    BorderColor #4338CA
+    FontColor #1E1B4B
+}
+
+skinparam class {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+    HeaderBackgroundColor #E2E8F0
+    FontColor #0F172A
+    FontSize 11
+    AttributeFontSize 10
+    StereotypeFontSize 9
+    ArrowColor #334155
+}
+
+package "sales" {
+    class "PosController" as PosCtrl {
+        + addToCart(productId, qty) : String
+        + checkout(req, user) : String
+    }
+
+    class "SalesCheckoutFacade" as Facade <<Facade>> {
+        + addToCart(cart, productId, qty) : void
+        + updateQuantity(cart, itemId, qty) : void
+        + removeItem(cart, itemId) : void
+        + checkout(cart, req, user) : Order
+    }
+}
+
+package "sales.payment" {
+    interface "SimulatedPaymentStrategy" as PayStrategy <<Strategy>> {
+        + supports(type : PaymentType) : boolean
+        + process(amount, req) : PaymentResult
+    }
+
+    class "CashPaymentStrategy" as CashStrat {
+        + supports(type : PaymentType) : boolean
+        + process(amount, req) : PaymentResult
+    }
+
+    class "CardTransferPaymentStrategy" as CardStrat {
+        + supports(type : PaymentType) : boolean
+        + process(amount, req) : PaymentResult
+    }
+
+    class "CardTransferPaymentMethod" as CardMethod {
+        - referenceCode : String
+    }
+}
+
+package "order" {
+    class "OrderQueryService" as OrderQrySvc {
+        + findOrdersForUser(user) : List<Order>
+        + findOrderDetailForUser(id, user) : Order
+    }
+}
+
+package "catalog" {
+    class "ToyProduct" as ToyProduct {
+        - sku : String
+        - status : ProductStatus
+        - category : ToyCategory
+        - brand : String
+        - minAge : int
+        - maxAge : Integer
+        - lowStockThreshold : int
+        - material : String
+        - safetyWarning : String
+        - description : String
+        --
+        + isSuitableForAge(age : int) : boolean
+        + discontinue() : void
+        + reactivate() : void
+    }
+
+    interface "ToyCatalogRepository" as ToyCatRepo {
+        + findBySku(sku) : Optional<ToyProduct>
+        + searchAndFilter(criteria) : List<ToyProduct>
+    }
+
+    class "ProductService" as ProductService {
+        + createProduct(form) : ToyProduct
+        + updateProduct(id, form) : ToyProduct
+        + changeStatus(id, status) : void
+        + search(criteria) : List<ToyProduct>
+    }
+}
+
+package "inventory" {
+    class "StockImportRecord" as ImportRec {
+        - id : UUID
+        - importCode : String
+        - quantity : int
+        - importedAt : Instant
+        - note : String
+    }
+
+    interface "StockImportRepository" as ImportRepo {
+        + findAllByOrderByImportedAtDesc() : List
+    }
+
+    class "InventoryService" as InvService {
+        + importStock(productId, qty, manager, note)
+        + lockAndCheckStock(cart : Cart) : void
+        + getLowStockAlerts() : List<LowStockAlert>
+    }
+}
+
+package "Salespoint Framework" <<framework>> {
+    class "Product" as SP_Product
+    interface "Catalog<T>" as SP_Catalog
+    interface "UniqueInventory<T>" as SP_Inventory
+    class "UniqueInventoryItem" as SP_InvItem
+    class "OrderManagement<T>" as SP_OrderMgmt
+    class "Order" as SP_Order
+    class "Cart" as SP_Cart
+    abstract class "PaymentMethod" as SP_PayMethod
+    class "Cash" as SP_Cash
+    class "UserAccount" as SP_User
+}
+
+PosCtrl --> Facade
+Facade --> PayStrategy
+Facade --> ToyCatRepo
+Facade --> InvService
+Facade --> SP_OrderMgmt
+Facade --> SP_Cart
+
+CashStrat ..|> PayStrategy
+CardStrat ..|> PayStrategy
+CashStrat ..> SP_Cash
+CardStrat ..> CardMethod
+CardMethod --|> SP_PayMethod
+
+OrderQrySvc --> SP_OrderMgmt
+OrderQrySvc --> SP_Order
+
+ProductService --> ToyCatRepo
+ProductService --> InvService
+ToyProduct --|> SP_Product
+ToyCatRepo --|> SP_Catalog
+
+InvService --> SP_Inventory
+InvService --> ToyCatRepo
+InvService --> ImportRepo
+ImportRec --> ToyProduct
+ImportRec --> SP_User
+SP_InvItem --> SP_Product
+
+Facade -[hidden]d- ProductService
+OrderQrySvc -[hidden]d- InvService
+ProductService -[hidden]d- SP_Catalog
+InvService -[hidden]d- SP_Inventory
+
+@enduml

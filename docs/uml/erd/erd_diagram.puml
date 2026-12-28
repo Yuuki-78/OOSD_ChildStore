@@ -1,0 +1,97 @@
+@startuml erd_diagram
+hide circle
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam roundcorner 6
+
+skinparam entity {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+    HeaderBackgroundColor #E2E8F0
+    FontColor #0F172A
+    FontSize 12
+    AttributeFontSize 10
+    ArrowColor #334155
+}
+
+entity "USER_ACCOUNT" as USER_ACCOUNT {
+    * id : UUID <<PK>>
+    --
+    * username : VARCHAR(100) <<UK>>
+    * password_hash : VARCHAR(255)
+    * full_name : VARCHAR(150)
+    * role : VARCHAR(30)
+    * enabled : BOOLEAN
+}
+
+entity "TOY_PRODUCT" as TOY_PRODUCT {
+    * id : UUID <<PK>>
+    --
+    * sku : VARCHAR(30) <<UK>>
+    * name : VARCHAR(150)
+    * price_vnd : BIGINT
+    * status : VARCHAR(20)
+    * category : VARCHAR(30)
+    * brand : VARCHAR(80)
+    * min_age : INTEGER
+    max_age : INTEGER
+    * low_stock_threshold : INTEGER
+    material : VARCHAR(100)
+    safety_warning : VARCHAR(255)
+    description : VARCHAR(1000)
+}
+
+entity "UNIQUE_INVENTORY_ITEM" as UNIQUE_INVENTORY_ITEM {
+    * id : UUID <<PK>>
+    --
+    * product_id : UUID <<FK, UK>>
+    * quantity : INTEGER
+    * version : BIGINT
+}
+
+entity "STOCK_IMPORT_RECORD" as STOCK_IMPORT_RECORD {
+    * id : UUID <<PK>>
+    --
+    * import_code : VARCHAR(40) <<UK>>
+    * product_id : UUID <<FK>>
+    * imported_by : UUID <<FK>>
+    * quantity : INTEGER
+    * imported_at : TIMESTAMP
+    note : VARCHAR(255)
+}
+
+entity "ORDERS" as ORDERS {
+    * id : UUID <<PK>>
+    --
+    * order_code : VARCHAR(40) <<UK>>
+    * user_account_id : UUID <<FK>>
+    * created_at : TIMESTAMP
+    * status : VARCHAR(20)
+    * payment_method_type : VARCHAR(30)
+    payment_reference : VARCHAR(80)
+    * total_vnd : BIGINT
+}
+
+entity "ORDER_LINE" as ORDER_LINE {
+    * id : UUID <<PK>>
+    --
+    * order_id : UUID <<FK>>
+    * product_id : UUID <<FK>>
+    * product_name_snapshot : VARCHAR(150)
+    * unit_price_snapshot : BIGINT
+    * quantity : INTEGER
+    * line_total_vnd : BIGINT
+}
+
+TOY_PRODUCT ||--|| UNIQUE_INVENTORY_ITEM : "product_id"
+TOY_PRODUCT ||--o{ STOCK_IMPORT_RECORD : "product_id"
+USER_ACCOUNT ||--o{ STOCK_IMPORT_RECORD : "imported_by"
+USER_ACCOUNT ||--o{ ORDERS : "user_account_id"
+ORDERS ||--|{ ORDER_LINE : "order_id"
+TOY_PRODUCT ||--o{ ORDER_LINE : "product_id"
+
+@enduml

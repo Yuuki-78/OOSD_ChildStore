@@ -1,0 +1,45 @@
+@startuml order_state_diagram
+hide empty description
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam nodesep 70
+skinparam ranksep 65
+skinparam roundcorner 12
+
+skinparam state {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+    FontColor #0F172A
+    FontSize 13
+    AttributeFontColor #1E293B
+    AttributeFontSize 11
+    ArrowColor #334155
+    ArrowFontColor #0F172A
+    ArrowFontSize 11
+    StartColor #0F172A
+    EndColor #0F172A
+}
+
+state "Đang xử lý (OPEN)" as OPEN
+OPEN : entry / Khởi tạo dòng hàng và lưu tạm đơn giá
+
+state "Đã thanh toán (PAID)" as PAID
+PAID : entry / Ghi nhận phương thức thanh toán mô phỏng
+
+state "Hoàn tất (COMPLETED)" as COMPLETED
+COMPLETED : entry / Trừ tồn kho, lưu hóa đơn bền vững và làm trống giỏ
+
+state "Đã hủy (CANCELED)" as CANCELED
+CANCELED : entry / Giữ nguyên tồn kho và giữ nguyên giỏ hàng
+
+[*] --> OPEN : Khởi tạo đơn\n[giỏ hàng không rỗng]
+OPEN --> PAID : Xác nhận thanh toán\n[đủ tồn kho, hàng đang bán\nvà thanh toán thành công]
+OPEN --> CANCELED : Kiểm tra không đạt\n[thiếu tồn kho hoặc\ncó hàng ngừng kinh doanh]
+OPEN --> CANCELED : Xác nhận thanh toán\n[thanh toán mô phỏng\nthất bại]
+PAID --> COMPLETED : Hoàn tất\ngiao dịch
+COMPLETED --> [*]
+CANCELED --> [*]
+
+@enduml

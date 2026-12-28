@@ -1,0 +1,91 @@
+@startuml subsystem_diagram
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam nodesep 35
+skinparam ranksep 50
+skinparam roundcorner 8
+
+skinparam package {
+    BackgroundColor #FFFFFF
+    BorderColor #334155
+    FontColor #0F172A
+    FontSize 12
+    FontStyle bold
+}
+
+skinparam package<<framework>> {
+    BackgroundColor #EEF2FF
+    BorderColor #4338CA
+    FontColor #1E1B4B
+}
+
+skinparam component {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+    FontColor #0F172A
+    FontSize 11
+}
+
+skinparam database {
+    BackgroundColor #F1F5F9
+    BorderColor #1E293B
+    FontColor #0F172A
+    FontSize 12
+}
+
+package "Presentation Layer" {
+    component "Spring MVC Controllers\n& Thymeleaf Views" as UI
+    component "Spring Security\nFilter Chain" as SEC
+}
+
+package "Application & Domain Subsystems (Nhóm phát triển)" {
+    component "Catalog Subsystem\n(ProductService, ToyProduct,\nToyCatalogRepository)" as SUB_CAT
+    component "Inventory & Restock Subsystem\n(InventoryService, StockImportRecord,\nLowStockAlert)" as SUB_INV
+    component "Sales & Checkout Subsystem\n(SalesCheckoutFacade,\nSimulatedPaymentStrategy)" as SUB_SALE
+    component "Order Query Subsystem\n(OrderQueryService)" as SUB_ORD
+}
+
+package "Salespoint Framework" <<framework>> {
+    component "Catalog\nModule" as SP_CAT
+    component "Inventory\nModule" as SP_INV
+    component "Orders\nModule" as SP_ORD
+    component "User Accounts\nModule" as SP_USR
+}
+
+package "Persistence Layer" {
+    component "Spring Data JPA\n/ Hibernate" as JPA
+}
+
+database "PostgreSQL" as DB
+
+UI -[hidden]d- SUB_SALE
+SEC -[hidden]d- SUB_ORD
+SUB_ORD -[hidden]d- SP_USR
+
+UI ..> SEC
+UI ..> SUB_CAT
+UI ..> SUB_INV
+UI ..> SUB_SALE
+UI ..> SUB_ORD
+SEC ..> SP_USR
+
+SUB_CAT ..> SP_CAT
+SUB_CAT ..> SUB_INV
+SUB_INV ..> SP_INV
+SUB_INV ..> SP_CAT
+SUB_SALE ..> SUB_CAT
+SUB_SALE ..> SUB_INV
+SUB_SALE ..> SP_ORD
+SUB_ORD ..> SP_ORD
+SUB_ORD ..> SP_USR
+
+SP_CAT ..> JPA
+SP_INV ..> JPA
+SP_ORD ..> JPA
+SP_USR ..> JPA
+SUB_INV ..> JPA
+JPA --> DB
+
+@enduml

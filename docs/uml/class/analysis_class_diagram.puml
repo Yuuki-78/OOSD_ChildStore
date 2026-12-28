@@ -1,0 +1,167 @@
+@startuml analysis_class_diagram
+hide circle
+skinparam shadowing false
+skinparam dpi 200
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam nodesep 55
+skinparam ranksep 65
+skinparam roundcorner 6
+
+skinparam class {
+    BackgroundColor #F8FAFC
+    BorderColor #1E293B
+    HeaderBackgroundColor #E2E8F0
+    FontColor #0F172A
+    FontSize 12
+    AttributeFontColor #1E293B
+    AttributeFontSize 11
+    StereotypeFontColor #334155
+    StereotypeFontSize 10
+    ArrowColor #334155
+    ArrowFontColor #0F172A
+    ArrowFontSize 11
+}
+
+class "Tài khoản người dùng" as TaiKhoanNguoiDung {
+    tênĐăngNhập : Chuỗi
+    mậtKhẩuĐãMãHóa : Chuỗi
+    họTên : Chuỗi
+    vaiTrò : VaiTrò
+    đangHoạtĐộng : LuậnLý
+    --
+    xácThực()
+    kiểmTraQuyền()
+}
+
+class "Sản phẩm đồ chơi" as SanPhamDoChoi {
+    mãSKU : Chuỗi
+    tênSảnPhẩm : Chuỗi
+    giáBán : TiềnVND
+    nhómĐồChơi : NhómĐồChơi
+    thươngHiệu : Chuỗi
+    tuổiTốiThiểu : SốNguyên
+    tuổiTốiĐa : SốNguyên
+    ngưỡngCảnhBáo : SốNguyên
+    trạngThái : TrạngTháiSảnPhẩm
+    chấtLiệu : Chuỗi
+    cảnhBáoAnToàn : Chuỗi
+    môTả : Chuỗi
+    --
+    kiểmTraPhùHợpTuổi()
+    ngừngKinhDoanh()
+    mởBánLại()
+}
+
+class "Tồn kho" as TonKho {
+    sốLượngTồn : SốNguyên
+    --
+    kiểmTraĐủTồn()
+    nhậpThêm()
+    trừTồn()
+    kiểmTraSắpHếtHàng()
+}
+
+class "Phiếu nhập hàng" as PhieuNhapHang {
+    mãPhiếuNhập : Chuỗi
+    sốLượngNhập : SốNguyên
+    thờiĐiểmNhập : NgàyGiờ
+    ghiChú : Chuỗi
+}
+
+class "Giỏ hàng" as GioHang {
+    /tổngTiền : TiềnVND
+    --
+    thêmSảnPhẩm()
+    cậpNhậtSốLượng()
+    xóaSảnPhẩm()
+    làmTrống()
+}
+
+class "Mục giỏ hàng" as MucGioHang {
+    sốLượng : SốNguyên
+    /thànhTiền : TiềnVND
+}
+
+class "Đơn hàng" as DonHang {
+    mãĐơnHàng : Chuỗi
+    thờiĐiểmTạo : NgàyGiờ
+    trạngThái : TrạngTháiĐơnHàng
+    tổngTiền : TiềnVND
+    --
+    tínhTổngTiền()
+    xácNhậnThanhToán()
+    hoànTất()
+    hủyĐơn()
+}
+
+class "Dòng đơn hàng" as DongDonHang {
+    tênSảnPhẩmLúcBán : Chuỗi
+    đơnGiáLúcBán : TiềnVND
+    sốLượng : SốNguyên
+    thànhTiền : TiềnVND
+}
+
+abstract class "Phương thức thanh toán" as PhuongThucThanhToan {
+    --
+    xácNhậnThanhToánMôPhỏng()
+}
+
+class "Tiền mặt" as TienMat {
+    tiềnKháchĐưa : TiềnVND
+    /tiềnThối : TiềnVND
+}
+
+class "Thẻ / Chuyển khoản mô phỏng" as TheChuyenKhoanMoPhong {
+    mãThamChiếuMôPhỏng : Chuỗi
+}
+
+together {
+    enum "VaiTrò" as VaiTro <<enumeration>> {
+        QUẢN_LÝ_CỬA_HÀNG
+        NHÂN_VIÊN_BÁN_HÀNG
+    }
+
+    enum "NhómĐồChơi" as NhomDoChoi <<enumeration>> {
+        ĐỒ_CHƠI_LẮP_RÁP
+        BÚP_BÊ
+        TRÒ_CHƠI_GIÁO_DỤC
+    }
+
+    enum "TrạngTháiSảnPhẩm" as TrangThaiSanPham <<enumeration>> {
+        ĐANG_KINH_DOANH
+        NGỪNG_KINH_DOANH
+    }
+
+    enum "TrạngTháiĐơnHàng" as TrangThaiDonHang <<enumeration>> {
+        ĐANG_XỬ_LÝ (OPEN)
+        ĐÃ_THANH_TOÁN (PAID)
+        HOÀN_TẤT (COMPLETED)
+        ĐÃ_HỦY (CANCELED)
+    }
+}
+
+SanPhamDoChoi "1" -- "1" TonKho : theo dõi
+TaiKhoanNguoiDung "1" -- "0..*" PhieuNhapHang : lập
+SanPhamDoChoi "1" -- "0..*" PhieuNhapHang : được nhập trong
+
+TaiKhoanNguoiDung "1" -- "0..1" GioHang : sử dụng
+GioHang "1" *-- "0..*" MucGioHang : chứa
+MucGioHang "0..*" -- "1" SanPhamDoChoi : chọn
+
+TaiKhoanNguoiDung "1" -- "0..*" DonHang : lập
+DonHang "1" *-- "1..*" DongDonHang : gồm
+DongDonHang "0..*" -- "1" SanPhamDoChoi : tham chiếu
+
+DonHang "1" -- "1" PhuongThucThanhToan : thanh toán bằng
+PhuongThucThanhToan <|-- TienMat
+PhuongThucThanhToan <|-- TheChuyenKhoanMoPhong
+
+TienMat -[hidden]d- VaiTro
+TheChuyenKhoanMoPhong -[hidden]d- NhomDoChoi
+VaiTro -[hidden]r- NhomDoChoi
+NhomDoChoi -[hidden]r- TrangThaiSanPham
+TrangThaiSanPham -[hidden]r- TrangThaiDonHang
+
+@enduml
