@@ -1,9 +1,12 @@
 package com.oosd.childstore.sales;
 
 import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.salespointframework.catalog.Product;
+import org.salespointframework.order.Order;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,6 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.oosd.childstore.sales.payment.CheckoutRequest;
+import com.oosd.childstore.sales.payment.PaymentType;
 
 /**
  * Controller quầy bán hàng cho giỏ hàng phiên làm việc.
@@ -71,6 +76,24 @@ public class PosController {
         checkoutFacade.removeFromCart(cart,
                 Product.ProductIdentifier.of(productId));
         return "redirect:/pos/cart";
+    }
+
+    @PostMapping("/checkout")
+    @PreAuthorize("hasAnyRole('MANAGER','STAFF')")
+    public String checkout(
+            @RequestParam("paymentType") PaymentType paymentType,
+            @RequestParam(value = "cashReceived", required = false) BigDecimal cashReceived,
+            @RequestParam(value = "simulateFail", defaultValue = "false") boolean simulateFail,
+            Authentication authentication,
+            HttpSession session) {
+        Map<String, Integer> cart = getCart(session);
+        CheckoutRequest request =
+                new CheckoutRequest(paymentType, cashReceived, simulateFail);
+        Order order = checkoutFacade.checkout(
+                cart,
+                request,
+                authentication.getName());
+        return "redirect:/orders/" + order.getId();
     }
 
     @SuppressWarnings("unchecked")

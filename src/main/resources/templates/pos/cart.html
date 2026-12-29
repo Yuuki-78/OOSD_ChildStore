@@ -34,7 +34,25 @@
         <p><strong>Tổng tiền: </strong>
             <strong th:text="${fmt.formatVnd(cart.totalVnd)}"></strong>
         </p>
+        <form th:action="@{/pos/checkout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <label for="paymentType">Phương thức thanh toán</label>
+            <select id="paymentType" name="paymentType">
+                <option value="CASH">Tiền mặt</option>
+                <option value="CARD_TRANSFER">Thẻ / Chuyển khoản mô phỏng</option>
+            </select>
+            <div id="cash-panel">
+                <label for="cashReceived">Tiền khách đưa</label>
+                <input id="cashReceived" name="cashReceived" type="number" min="0" step="1" />
+            </div>
+            <label>
+                <input type="checkbox" name="simulateFail" value="true" />
+                Giả lập thanh toán thất bại
+            </label>
+            <button type="submit">Xác nhận thanh toán</button>
+        </form>
     </section>
 </main>
+<script th:src="@{/js/pos-cart.js}"></script>
 </body>
 </html>
