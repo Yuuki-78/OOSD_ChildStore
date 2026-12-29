@@ -1,10 +1,12 @@
 package com.oosd.childstore.catalog;
 
+import jakarta.persistence.Access;
+import jakarta.persistence.AccessType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.util.Objects;
 import javax.money.MonetaryAmount;
@@ -15,7 +17,7 @@ import org.salespointframework.catalog.Product;
  * Thực thể đồ chơi mở rộng sản phẩm của Salespoint.
  */
 @Entity
-@Table(name = "toy_product")
+@Access(AccessType.PROPERTY)
 public class ToyProduct extends Product {
 
     @Column(name = "sku", nullable = false, length = 30, unique = true)
@@ -178,6 +180,17 @@ public class ToyProduct extends Product {
      */
     public BigDecimal getPriceVnd() {
         return getPrice().getNumber().numberValue(BigDecimal.class);
+    }
+
+    /**
+     * Trả về giá bán với converter JPA dành cho JavaMoney.
+     *
+     * @return giá bán
+     */
+    @Override
+    @Convert(converter = MonetaryAmountConverter.class)
+    public MonetaryAmount getPrice() {
+        return super.getPrice();
     }
 
     /**
