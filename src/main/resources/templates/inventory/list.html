@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tồn kho - ChildStore</title>
+</head>
+<body>
+<main>
+    <h1>Tồn kho</h1>
+
+    <p sec:authorize="hasRole('MANAGER')">
+        <a th:href="@{/inventory/import}">Nhập thêm hàng</a>
+    </p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Tên sản phẩm</th>
+            <th>Nhóm</th>
+            <th>Tồn kho</th>
+            <th sec:authorize="hasRole('MANAGER')">Ngưỡng cảnh báo</th>
+            <th sec:authorize="hasRole('MANAGER')">Tình trạng</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${items}">
+            <td th:text="${item.sku}"></td>
+            <td th:text="${item.productName}"></td>
+            <td th:text="${item.category}"></td>
+            <td th:text="${item.quantity}"></td>
+            <td sec:authorize="hasRole('MANAGER')" th:text="${item.lowStockThreshold}"></td>
+            <td sec:authorize="hasRole('MANAGER')" th:text="${item.stockStatus}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

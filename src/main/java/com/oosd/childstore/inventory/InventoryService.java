@@ -93,4 +93,59 @@ public class InventoryService {
     public int getQuantity(UniqueInventoryItem item) {
         return item.getQuantity().getAmount().intValue();
     }
+
+    /**
+     * Lấy danh sách tồn kho để hiển thị trong trang quản lý kho.
+     *
+     * @return dữ liệu tồn kho
+     */
+    @Transactional(readOnly = true)
+    public List<InventoryItemView> getInventoryItems() {
+        List<InventoryItemView> result = new ArrayList<>();
+        for (UniqueInventoryItem item : inventoryRepository.findAll()) {
+            if (!(item.getProduct() instanceof ToyProduct product)) {
+                continue;
+            }
+            int quantity = getQuantity(item);
+            StockStatus stockStatus = toStockStatus(
+                    product.getStatus(),
+                    quantity,
+                    product.getLowStockThreshold());
+            result.add(new InventoryItemView(
+                    product.getId(),
+                    product.getSku(),
+                    product.getName(),
+                    product.getCategory(),
+                    product.getStatus(),
+                    quantity,
+                    product.getLowStockThreshold(),
+                    stockStatus));
+        }
+        result.sort(Comparator.comparing(InventoryItemView::sku));
+        return result;
+    }
+
+    /**
+     * Tính nhãn tình trạng tồn kho.
+     *
+     * @param status trạng thái kinh doanh
+     * @param quantity số lượng tồn
+     * @param threshold ngưỡng cảnh báo
+     * @return tình trạng tồn kho
+     */
+    public StockStatus toStockStatus(
+            ProductStatus status,
+            int quantity,
+            int threshold) {
+        if (status == ProductStatus.DISCONTINUED) {
+            return StockStatus.IN_STOCK;
+        }
+        if (quantity <= 0) {
+            return StockStatus.OUT_OF_STOCK;
+        }
+        if (quantity <= threshold) {
+            return StockStatus.LOW_STOCK;
+        }
+        return StockStatus.IN_STOCK;
+    }
 }
