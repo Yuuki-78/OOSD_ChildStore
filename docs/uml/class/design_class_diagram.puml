@@ -112,6 +112,7 @@ package "inventory" {
     class "StockImportRecord" as ImportRec {
         - id : UUID
         - importCode : String
+        - importedBy : String
         - quantity : int
         - importedAt : Instant
         - note : String
@@ -166,7 +167,6 @@ InvService --> SP_Inventory
 InvService --> ToyCatRepo
 InvService --> ImportRepo
 ImportRec --> ToyProduct
-ImportRec --> SP_User
 SP_InvItem --> SP_Product
 
 Facade -[hidden]d- ProductService

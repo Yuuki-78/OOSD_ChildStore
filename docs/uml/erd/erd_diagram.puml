@@ -19,79 +19,88 @@ skinparam entity {
 }
 
 entity "USER_ACCOUNT" as USER_ACCOUNT {
-    * id : UUID <<PK>>
+    * user_account_id : VARCHAR <<PK>>
     --
-    * username : VARCHAR(100) <<UK>>
-    * password_hash : VARCHAR(255)
-    * full_name : VARCHAR(150)
-    * role : VARCHAR(30)
+    * username : VARCHAR <<UK>>
+    value : VARCHAR
     * enabled : BOOLEAN
+    firstname : VARCHAR
+    lastname : VARCHAR
+    email : VARCHAR
 }
 
-entity "TOY_PRODUCT" as TOY_PRODUCT {
-    * id : UUID <<PK>>
+entity "USER_ACCOUNT_ROLES" as USER_ACCOUNT_ROLES {
+    * user_account_user_account_id : VARCHAR <<FK>>
+    name : VARCHAR
+}
+
+entity "PRODUCT" as PRODUCT {
+    * product_id : VARCHAR <<PK>>
     --
-    * sku : VARCHAR(30) <<UK>>
-    * name : VARCHAR(150)
-    * price_vnd : BIGINT
-    * status : VARCHAR(20)
-    * category : VARCHAR(30)
-    * brand : VARCHAR(80)
+    * dtype : VARCHAR
+    name : VARCHAR
+    price : VARCHAR
+    metric : SMALLINT
+    * sku : VARCHAR <<UK>>
+    * status : VARCHAR
+    * category : VARCHAR
+    * brand : VARCHAR
     * min_age : INTEGER
     max_age : INTEGER
     * low_stock_threshold : INTEGER
-    material : VARCHAR(100)
-    safety_warning : VARCHAR(255)
-    description : VARCHAR(1000)
+    material : VARCHAR
+    safety_warning : VARCHAR
+    description : VARCHAR
 }
 
 entity "UNIQUE_INVENTORY_ITEM" as UNIQUE_INVENTORY_ITEM {
-    * id : UUID <<PK>>
+    * inventory_item_id : VARCHAR <<PK>>
     --
-    * product_id : UUID <<FK, UK>>
-    * quantity : INTEGER
-    * version : BIGINT
+    product_product_id : VARCHAR <<FK, UK>>
+    quantity_amount : NUMERIC
+    quantity_metric : SMALLINT
 }
 
 entity "STOCK_IMPORT_RECORD" as STOCK_IMPORT_RECORD {
     * id : UUID <<PK>>
     --
     * import_code : VARCHAR(40) <<UK>>
-    * product_id : UUID <<FK>>
-    * imported_by : UUID <<FK>>
+    * product_id : VARCHAR <<FK>>
+    * imported_by : VARCHAR(100)
     * quantity : INTEGER
     * imported_at : TIMESTAMP
     note : VARCHAR(255)
 }
 
 entity "ORDERS" as ORDERS {
-    * id : UUID <<PK>>
+    * order_id : VARCHAR <<PK>>
     --
-    * order_code : VARCHAR(40) <<UK>>
-    * user_account_id : UUID <<FK>>
-    * created_at : TIMESTAMP
-    * status : VARCHAR(20)
-    * payment_method_type : VARCHAR(30)
-    payment_reference : VARCHAR(80)
-    * total_vnd : BIGINT
+    user_account_id : VARCHAR
+    date_created : TIMESTAMP
+    order_status : VARCHAR
+    payment_method : OID
 }
 
 entity "ORDER_LINE" as ORDER_LINE {
-    * id : UUID <<PK>>
+    * order_line_id : VARCHAR <<PK>>
     --
-    * order_id : UUID <<FK>>
-    * product_id : UUID <<FK>>
-    * product_name_snapshot : VARCHAR(150)
-    * unit_price_snapshot : BIGINT
-    * quantity : INTEGER
-    * line_total_vnd : BIGINT
+    product_id : VARCHAR
+    product_name : VARCHAR
+    price : VARCHAR
+    quantity_amount : NUMERIC
+    quantity_metric : SMALLINT
 }
 
-TOY_PRODUCT ||--|| UNIQUE_INVENTORY_ITEM : "product_id"
-TOY_PRODUCT ||--o{ STOCK_IMPORT_RECORD : "product_id"
-USER_ACCOUNT ||--o{ STOCK_IMPORT_RECORD : "imported_by"
+entity "ORDERS_ORDER_LINES" as ORDERS_ORDER_LINES {
+    * order_order_id : VARCHAR <<FK>>
+    * order_lines_order_line_id : VARCHAR <<FK>>
+}
+
+PRODUCT ||--|| UNIQUE_INVENTORY_ITEM : "product_product_id"
+PRODUCT ||--o{ STOCK_IMPORT_RECORD : "product_id"
+USER_ACCOUNT ||--o{ USER_ACCOUNT_ROLES : "user_account_user_account_id"
 USER_ACCOUNT ||--o{ ORDERS : "user_account_id"
-ORDERS ||--|{ ORDER_LINE : "order_id"
-TOY_PRODUCT ||--o{ ORDER_LINE : "product_id"
+ORDERS ||--o{ ORDERS_ORDER_LINES : "order_order_id"
+ORDER_LINE ||--o{ ORDERS_ORDER_LINES : "order_lines_order_line_id"
 
 @enduml

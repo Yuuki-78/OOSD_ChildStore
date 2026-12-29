@@ -7,7 +7,7 @@
 | **Dự án / Đề tài** | `OOSD_ChildStore` — Đề tài 16: Quản lý cửa hàng đồ chơi trẻ em (*Đồ chơi lắp ráp, búp bê, trò chơi giáo dục*) |
 | **Phiên bản tài liệu** | `1.1` — Thiết kế mục tiêu (*Target Design*) cho giai đoạn cài đặt `D03` (đồng bộ với `SRS.md` phiên bản `1.5` và 08 sơ đồ PlantUML) |
 | **Trạng thái mã nguồn** | Đã khởi tạo project Maven và Spring Boot; các phân hệ nghiệp vụ còn chờ triển khai |
-| **Ngăn xếp công nghệ** | Java 25 · Spring Boot 4.1.1 · Salespoint Framework 11.0.0 · Maven · Spring MVC + Thymeleaf · PostgreSQL (Docker Compose) · JUnit 5 |
+| **Ngăn xếp công nghệ** | Java 25 · Spring Boot 4.1.1 · Salespoint Framework 11.0.0 · Maven · Spring MVC + Thymeleaf · PostgreSQL (cục bộ/container tùy chọn) · JUnit 5 |
 | **Ngày lập** | `23/12/2026` |
 | **Tài liệu đầu vào** | [SRS.md](../requirement/SRS.md) (`D01`) · [Đề bài gốc](../req_base/do_an_quan_ly_ban_hang_salespoint.md) · Bộ 08 sơ đồ PlantUML trong `docs/uml/` (`D02`) |
 
@@ -24,7 +24,7 @@
 Tài liệu **Software Design Document (SDD)** chuyển hóa toàn bộ yêu cầu nghiệp vụ, quy tắc vận hành và chỉ tiêu chất lượng đã chốt trong [SRS.md](../requirement/SRS.md) (`D01`) thành bản thiết kế kỹ thuật thống nhất phục vụ giai đoạn cài đặt (`D03`), kiểm thử (`D04`), hướng dẫn triển khai (`D05`) và báo cáo tổng kết/bảo vệ đồ án (`D06`). Cụ thể, tài liệu làm rõ:
 
 - Kiến trúc phân tầng, ranh giới phân hệ, góc nhìn triển khai và cơ chế tái sử dụng **Salespoint Framework**.
-- Thiết kế cơ sở dữ liệu quan hệ **PostgreSQL** (06 bảng bền vững), chỉ mục và lược đồ trạng thái phiên `HttpSession`.
+- Thiết kế cơ sở dữ liệu quan hệ **PostgreSQL**: SQL bootstrap tạo 08 bảng chính của ứng dụng, còn các bảng nội bộ Salespoint Framework được Hibernate tạo/cập nhật khi ứng dụng khởi động; giỏ hàng tạm nằm trong phiên `HttpSession`.
 - Cấu trúc hướng đối tượng, các mẫu thiết kế (**Strategy**, **Facade**, cùng nhóm mẫu kiến trúc/dữ liệu **Repository**, **DTO / Value Object & Immutable Snapshot**, **Domain Events / Observer**, **Layered MVC / PRG** tại [Mục 4.2](#42-design-patterns)), luồng tương tác tuần tự và vòng đời trạng thái.
 - Đặc tả tường minh **Interface – Hook – Slot** xuyên suốt cả tầng Backend (OOP / Spring Boot / Salespoint) lẫn tầng Frontend (Thymeleaf + Spring Security Extras + Bootstrap 5).
 - Hợp đồng tuyến HTTP MVC, bảo mật, xử lý lỗi, ghi log và các quyết định kiến trúc (`ADR-01`..`ADR-08`).
@@ -64,7 +64,7 @@ Tài liệu **Software Design Document (SDD)** chuyển hóa toàn bộ yêu c�
 | `ToyCategory` | Phân loại đồ chơi theo Đề tài 16: `ASSEMBLY` (Đồ chơi lắp ráp), `DOLL` (Búp bê), `EDUCATIONAL` (Trò chơi giáo dục). |
 | `PRG` | *Post / Redirect / Get* — trả `HTTP 302` sau thao tác `POST` thành công nhằm tránh nhấn F5 gửi trùng đơn hàng hoặc phiếu nhập. |
 | `CSRF` | *Cross-Site Request Forgery* — token bảo vệ `_csrf` bắt buộc trên mọi biểu mẫu `POST` thay đổi dữ liệu. |
-| `PESSIMISTIC_WRITE` / `version` | Cơ chế khóa ghi bi quan (`SELECT ... FOR UPDATE`) hoặc khóa lạc quan (`@Version`) trên `UniqueInventoryItem` để chống bán vượt tồn đồng thời (`BR-15`). |
+| `PESSIMISTIC_WRITE` | Khóa ghi bi quan (`SELECT ... FOR UPDATE`) trên `UniqueInventoryItem` để chống bán vượt tồn đồng thời (`BR-15`). |
 | `FR` / `EX` / `UC` / `BR` / `NFR` / `QR` / `CON` / `ADR` / `INIT` | Tiền tố truy vết lần lượt: Yêu cầu chức năng, Mở rộng, Ca sử dụng, Quy tắc nghiệp vụ, Phi chức năng, Yêu cầu chất lượng, Ràng buộc, Quyết định kiến trúc, Hạng mục khởi tạo mã nguồn. |
 
 #### B. Quy ước chuẩn 03 khái niệm **Interface · Hook · Slot** dùng xuyên suốt SDD
@@ -82,7 +82,7 @@ Tài liệu **Software Design Document (SDD)** chuyển hóa toàn bộ yêu c�
 | **SRS (`D01`)** | Đặc tả yêu cầu phần mềm chuẩn IEEE Std 830-1998, 13 Use Case & 03 sơ đồ phân tích | [SRS.md](../requirement/SRS.md) |
 | **Đề bài học phần** | Yêu cầu Mục 5–12, Mục 18 (15 câu hỏi bảo vệ) và Đề tài 16 (Mục 19) | [do_an_quan_ly_ban_hang_salespoint.md](../req_base/do_an_quan_ly_ban_hang_salespoint.md) |
 | **Khai báo dự án** | Thông tin nhóm 03 sinh viên, cấu trúc thư mục và liên kết toàn bộ sơ đồ | [README.md](../../README.md) |
-| **Bộ sơ đồ UML (`D02`)** | 08 sơ đồ PlantUML (`.puml` + `.png`): Use Case, Analysis/Design Class, State, Subsystem, ERD, 02 Sequence | [usecase](../uml/usecase/usecase_diagram.png) · [subsystem](../uml/architechture/subsystem_diagram.png) · [erd](../uml/erd/erd_diagram.png) · [design_class](../uml/class/design_class_diagram.png) · [seq_sales](../uml/sequence/seq_sales_checkout.png) · [seq_import](../uml/sequence/seq_stock_import.png) · [state](../uml/state/order_state_diagram.png) |
+| **Bộ sơ đồ UML (`D02`)** | 08 sơ đồ PlantUML (`.puml`); ERD source theo mapping hiện tại | [usecase](../uml/usecase/usecase_diagram.png) · [subsystem](../uml/architechture/subsystem_diagram.png) · [erd source](../uml/erd/erd_diagram.puml) · [design_class](../uml/class/design_class_diagram.png) · [seq_sales](../uml/sequence/seq_sales_checkout.png) · [seq_import](../uml/sequence/seq_stock_import.png) · [state](../uml/state/order_state_diagram.png) |
 | **Tài liệu chuẩn** | Bruegge & Dutoit (*OOSE*, 3rd Ed.); [Salespoint Framework Reference](https://st.inf.tu-dresden.de/SalesPoint/salespoint-reference.html); ISO/IEC 25010 | — |
 
 ---
@@ -127,12 +127,12 @@ Salespoint Framework Modules (Catalog, UniqueInventory, Orders, User Accounts)
 Persistence Layer (Spring Data JPA / Hibernate, open-in-view: false)
    │  JDBC
    ▼
-Relational Database (PostgreSQL — Docker Compose / cục bộ)
+Relational Database (PostgreSQL — cục bộ/container tùy chọn)
 ```
 
 **Lý do lựa chọn:**
 
-1. **Khớp quy mô và yêu cầu vận hành (`NFR-06`, `AS-01`):** Một cửa hàng đồ chơi duy nhất không cần chi phí phức tạp của Microservices, API Gateway hay Message Broker; dễ dựng và chạy trên máy giảng viên bằng Docker Compose + Maven/Gradle.
+1. **Khớp quy mô và yêu cầu vận hành (`NFR-06`, `AS-01`):** Một cửa hàng đồ chơi duy nhất không cần chi phí phức tạp của Microservices, API Gateway hay Message Broker; dễ dựng và chạy trên máy giảng viên bằng PostgreSQL cục bộ + Maven Wrapper.
 2. **Bảo đảm toàn vẹn giao dịch ACID (`NFR-04`, `BR-07`, `BR-15`):** Toàn bộ chuỗi kiểm tra giỏ → tính lại tổng tiền → khóa & kiểm tra tồn kho → thanh toán mô phỏng → tạo đơn → trừ tồn kho nằm trong **01 database transaction cục bộ** của PostgreSQL.
 3. **Phân tách trách nhiệm rõ ràng (`NFR-05`, `QR-06`):** Chia rõ 04 phân hệ độc lập trong cùng một tiến trình giúp bảo trì, viết unit test dễ dàng và đáp ứng trọn vẹn Mục 8–9 của đề bài.
 
@@ -146,8 +146,8 @@ Relational Database (PostgreSQL — Docker Compose / cục bộ)
 | **View Engine & UI** | Spring MVC + Thymeleaf + Bootstrap 5 | SSR HTML, `thymeleaf-extras-springsecurity6` | Kết xuất giao diện tiếng Việt tại máy chủ, layout dùng chung, ẩn/hiện menu theo vai trò. |
 | **Bảo mật** | Spring Security (tích hợp Salespoint) | BCrypt · CSRF · `@EnableMethodSecurity` | Xác thực, băm mật khẩu một chiều, chống CSRF, phân quyền URL + method. |
 | **Tiền tệ & Thời gian** | JavaMoney (`MonetaryAmount`) · `LocalDateTime`/`Instant` | **`VND`** (số nguyên đồng) · **`Asia/Ho_Chi_Minh` (`UTC+7`)** | Triệt tiêu sai số dấu phẩy động khi tính tiền; thống nhất hiển thị ngày giờ Việt Nam. |
-| **ORM & CSDL** | Spring Data JPA / Hibernate · **PostgreSQL** | `open-in-view: false` · Docker Compose / cục bộ | Lưu trữ bền vững toàn bộ sản phẩm, tồn kho, phiếu nhập, đơn hàng và tài khoản. |
-| **Kiểm thử** | JUnit 5 · Spring Boot Test · MockMvc | H2 in-memory / Testcontainers *(chỉ cho test)* | Kiểm thử đơn vị, tích hợp, phân quyền và đồng thời (`NFR-07`, `QR-07`). |
+| **ORM & CSDL** | Spring Data JPA / Hibernate · **PostgreSQL** | `open-in-view: false` · PostgreSQL cục bộ/container tùy chọn | Lưu trữ bền vững toàn bộ sản phẩm, tồn kho, phiếu nhập, đơn hàng và tài khoản. |
+| **Kiểm thử** | JUnit 5 · Spring Boot Test · MockMvc | H2 in-memory *(chỉ cho test)* | Kiểm thử đơn vị, tích hợp, phân quyền và đồng thời (`NFR-07`, `QR-07`). |
 
 > **Ghi chú:** Phiên bản `1.0` **không** sử dụng Redis, Elasticsearch, Message Queue, SPA frontend riêng (React/Vue) hay REST/OpenAPI công khai.
 
@@ -195,22 +195,22 @@ Relational Database (PostgreSQL — Docker Compose / cục bộ)
 
 ### 2.5. Góc nhìn triển khai (Deployment View)
 
-Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với dịch vụ **PostgreSQL** (khuyến nghị khởi động bằng `docker-compose.yml` đi kèm kho mã nguồn, hoặc cài PostgreSQL trực tiếp trên máy):
+Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với dịch vụ **PostgreSQL** cài trực tiếp trên máy hoặc chạy bằng container tùy chọn:
 
 - **Client Device:** Trình duyệt web hiện đại (Chrome, Edge, Firefox) giao tiếp HTTP cổng `8080` (sẵn sàng đặt sau Reverse Proxy HTTPS khi triển khai thực tế), gửi cookie phiên `JSESSIONID` (`HttpOnly`) và token `_csrf`.
 - **Application Host:** JVM (Java 25) chạy ứng dụng Spring Boot + Salespoint + Tomcat nhúng.
-- **Database Service:** Container hoặc dịch vụ **PostgreSQL** (cổng `5432`, volume bền vững để giữ dữ liệu sau khi khởi động lại).
+- **Database Service:** Dịch vụ **PostgreSQL** (cổng `5432`, database `childstore`, schema `childstore`; volume hoặc storage bền vững để giữ dữ liệu).
 
 | Profile Spring | Cơ sở dữ liệu | Mục đích | Lệnh chạy gợi ý |
 | :--- | :--- | :--- | :--- |
-| **`default`** *(chính)* | **PostgreSQL** (`${DB_URL:jdbc:postgresql://localhost:5432/childstore}`) | Chạy ứng dụng & trình diễn; có thể dùng PostgreSQL cài trực tiếp hoặc khởi động bằng Docker Compose | `.\mvnw.cmd spring-boot:run` |
-| **`test`** *(kiểm thử)* | H2 in-memory hoặc Testcontainers PostgreSQL | Chạy bộ kiểm thử tự động độc lập, không ảnh hưởng dữ liệu thật | `.\mvnw.cmd test` |
+| **`default`** *(chính)* | **PostgreSQL** (`${DB_URL:jdbc:postgresql://localhost:5432/childstore?currentSchema=childstore}`) | Chạy ứng dụng & trình diễn bằng PostgreSQL cài trực tiếp hoặc container tùy chọn | `.\mvnw.cmd spring-boot:run` |
+| **`test`** *(kiểm thử)* | H2 in-memory | Chạy bộ kiểm thử tự động độc lập, không ảnh hưởng dữ liệu thật | `.\mvnw.cmd test` |
 
 **Biến môi trường cấu hình (Slot cấu hình ngoài Git — `CON-04`):**
 
 | Biến môi trường | Giá trị mặc định / Ghi chú |
 | :--- | :--- |
-| `DB_URL` | `jdbc:postgresql://localhost:5432/childstore` |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/childstore?currentSchema=childstore` |
 | `DB_USERNAME`, `DB_PASSWORD` | Đọc từ tệp `.env` cục bộ (cung cấp `.env.example`, không commit mật khẩu thật). |
 | `CHILDSTORE_SEED_MANAGER_PASSWORD`, `CHILDSTORE_SEED_STAFF_PASSWORD` | Mật khẩu tài khoản mẫu `manager` và `staff` cho `DataInitializer`. |
 
@@ -222,41 +222,61 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 
 ### 3.1. Sơ đồ ERD & Đối chiếu Lớp Phân tích (ERD & Conceptual Model)
 
-![Sơ đồ ERD PostgreSQL — OOSD_ChildStore](../uml/erd/erd_diagram.png)
+*ERD PostgreSQL (ký pháp Crow's Foot IE):* [mã PlantUML theo mapping runtime](../uml/erd/erd_diagram.puml) · [Đối chiếu Analysis Class Diagram mức SRS](../uml/class/analysis_class_diagram.png)
 
-*Hình 3. Sơ đồ quan hệ thực thể ERD (ký pháp Crow's Foot IE) cho PostgreSQL.* [Mã PlantUML](../uml/erd/erd_diagram.puml) · [Đối chiếu Analysis Class Diagram mức SRS](../uml/class/analysis_class_diagram.png)
+SQL bootstrap/migration hiện hữu nằm tại [migrate-childstore-to-salespoint.sql](../../src/main/resources/db/migrate-childstore-to-salespoint.sql). Với database mới/rỗng, script tạo schema `childstore` và 08 bảng chính của ứng dụng: `product`, `user_account`, `user_account_roles`, `unique_inventory_item`, `stock_import_record`, `orders`, `order_line`, `orders_order_lines`. SQL không tạo database PostgreSQL, không chèn dữ liệu mẫu và không tạo toàn bộ bảng nội bộ của Salespoint Framework.
 
-DDL khởi tạo có thể chạy tại [childstore-schema.sql](../../src/main/resources/db/childstore-schema.sql); script tạo 06 bảng trong PostgreSQL schema `childstore`, kèm khóa, chỉ mục và ràng buộc dữ liệu. Script được chạy riêng theo hướng dẫn trong README; các JPA mapping nghiệp vụ vẫn là hạng mục triển khai tiếp theo.
+Với database cũ, script giữ nguyên dữ liệu trong bảng `product`, chỉ loại bỏ các bảng mapping cũ khi chúng rỗng, rồi tạo các bảng hiện tại còn thiếu. Nếu phát hiện dữ liệu trong bảng cũ sẽ bị thay thế, script dừng mà không xóa. Database cũ có bảng `product` legacy cần chạy ứng dụng một lần với `ddl-auto=update` để Hibernate cập nhật mapping `product`.
+
+**Quy trình database mới/rỗng:**
+
+1. Tạo database PostgreSQL `childstore` nếu chưa có.
+2. Chạy SQL bootstrap/migration một lần bằng `psql` hoặc pgAdmin.
+3. Chạy `.\mvnw.cmd spring-boot:run`.
+4. Hibernate dùng `ddl-auto=update` để tạo/cập nhật các bảng nội bộ Salespoint Framework còn thiếu.
+5. `CatalogInventoryDataInitializer` bổ sung sản phẩm/tồn kho mẫu còn thiếu; không đặt lại dữ liệu đã có.
+
+**Quy trình database cũ có dữ liệu:**
+
+1. Sao lưu database.
+2. Chạy SQL migration một lần.
+3. Nếu SQL phát hiện dữ liệu trong bảng cũ sẽ bị thay thế, xử lý/migrate dữ liệu trước rồi chạy lại SQL.
+4. Chạy `.\mvnw.cmd spring-boot:run` để Hibernate cập nhật mapping legacy và tạo bảng framework còn thiếu.
+
+Nếu không muốn chạy SQL bootstrap/migration, có thể tạo schema thủ công bằng `CREATE SCHEMA IF NOT EXISTS childstore AUTHORIZATION childstore;` rồi chạy ứng dụng để Hibernate tạo bảng. Tuy nhiên, quy trình này phụ thuộc vào Hibernate `ddl-auto=update` và không phải SQL schema deterministic để tái tạo database hoàn chỉnh.
 
 **Quy ước mô hình dữ liệu:**
 
-- **`PK`:** Khóa chính (`UUID`) · **`UK`:** Khóa duy nhất · **`FK`:** Khóa ngoại quan hệ · **`snapshot`:** Dữ liệu đóng băng tại thời điểm giao dịch (`BR-08`).
+- **`PK`:** Khóa chính · **`UK`:** Khóa duy nhất · **`FK`:** Khóa ngoại quan hệ · **`snapshot`:** Dữ liệu đóng băng tại thời điểm giao dịch (`BR-08`). Các mã định danh Salespoint được lưu dạng `VARCHAR`; `StockImportRecord.id` là UUID.
 - **Không có bảng `CART`:** Giỏ hàng của Salespoint là đối tượng tạm trong phiên làm việc (`HttpSession`). Sau khi máy chủ tính lại giỏ, một lần checkout được ghi thành `ORDERS`/`ORDER_LINE` ở trạng thái `OPEN`; giao dịch thành công chuyển qua `PAID` tới `COMPLETED`, còn kiểm tra tồn/trạng thái không đạt hoặc thanh toán mô phỏng thất bại chuyển thành `CANCELED` để đối soát. Các trạng thái không thành công không làm giảm tồn kho; giỏ vẫn được giữ lại.
-- **Định dạng tiền tệ:** Toàn bộ cột tiền (`price_vnd`, `unit_price_snapshot`, `line_total_vnd`, `total_vnd`) dùng **`BIGINT`** lưu số nguyên đồng `VND` để loại bỏ sai số số thực. `cashReceived` và tiền thối là dữ liệu xử lý tạm của `CashPaymentStrategy`; tiền thối được tính từ tiền nhận trừ tổng đơn, không lưu lặp vào hóa đơn. CSDL chỉ lưu loại thanh toán và mã tham chiếu mô phỏng khi áp dụng.
+- **Định dạng tiền tệ:** Giá Salespoint được lưu theo mapping framework (`price` dạng `VARCHAR`); phép tính nghiệp vụ dùng JavaMoney. Tổng đơn được tính từ các dòng hàng, không có cột `total_vnd` trong bảng Salespoint `orders`. `cashReceived` và tiền thối chỉ là dữ liệu xử lý tạm.
 
 <a id="32-data-dictionary"></a>
 
 ### 3.2. Từ điển Dữ liệu (Data Dictionary — PostgreSQL)
 
-#### 1. `USER_ACCOUNT` *(Salespoint `UserAccount`)*
+#### 1. `USER_ACCOUNT` và `USER_ACCOUNT_ROLES` *(Salespoint `UserAccount`)*
 
 | Tên cột | Kiểu PostgreSQL | Null | Khóa | Ràng buộc & Ghi chú |
 | :--- | :--- | :---: | :---: | :--- |
-| `id` | `UUID` | NO | **PK** | Định danh duy nhất tài khoản Salespoint. |
-| `username` | `VARCHAR(100)` | NO | **UK** | Tên đăng nhập duy nhất toàn cửa hàng; so sánh theo quy ước nhất quán của User Accounts. |
-| `password_hash` | `VARCHAR(255)` | NO | — | Mật khẩu băm một chiều **BCrypt** (`NFR-02`); không lưu mật khẩu rõ. |
-| `full_name` | `VARCHAR(150)` | NO | — | Họ tên hiển thị trên hóa đơn và lịch sử nhập kho. |
-| `role` | `VARCHAR(30)` | NO | — | Chỉ nhận `ROLE_MANAGER` hoặc `ROLE_STAFF`. |
-| `enabled` | `BOOLEAN` | NO | — | Chỉ tài khoản đang kích hoạt mới đăng nhập được; vô hiệu hóa thay cho xóa tài khoản có giao dịch. |
+| `user_account_id` | `VARCHAR` | NO | **PK** | Định danh chuỗi do Salespoint quản lý. |
+| `username` | `VARCHAR` | NO | **UK** | Tên đăng nhập duy nhất. |
+| `value` | `VARCHAR` | YES | — | Giá trị thông tin xác thực do Salespoint quản lý; mật khẩu được lưu dưới dạng băm BCrypt. |
+| `enabled` | `BOOLEAN` | NO | — | Trạng thái kích hoạt tài khoản. |
+| `firstname`, `lastname`, `email` | `VARCHAR` | YES | — | Thông tin hồ sơ tùy chọn. |
 
-#### 2. `TOY_PRODUCT` *(`ToyProduct extends Product`)*
+Vai trò được lưu trong bảng nối `user_account_roles(user_account_user_account_id, name)`, không phải một cột `role` trên `user_account`.
+
+#### 2. `PRODUCT` *(`ToyProduct extends Product`)*
 
 | Tên cột | Kiểu PostgreSQL | Null | Khóa | Ràng buộc & Ghi chú |
 | :--- | :--- | :---: | :---: | :--- |
-| `id` | `UUID` | NO | **PK** | `ProductIdentifier` của Salespoint. |
+| `product_id` | `VARCHAR` | NO | **PK** | `ProductIdentifier` của Salespoint. |
+| `dtype` | `VARCHAR` | NO | — | Kiểu thực thể trong cây kế thừa JPA. |
+| `name` | `VARCHAR` | YES | — | Tên theo mapping Salespoint. |
+| `price` | `VARCHAR` | YES | — | Giá theo mapping Salespoint/JavaMoney. |
+| `metric` | `SMALLINT` | YES | — | Đơn vị đo lường do Salespoint quản lý. |
 | `sku` | `VARCHAR(30)` | NO | **UK** | Mã kinh doanh chuẩn hóa in hoa, 3–30 ký tự, duy nhất; ghi nhận SKU chuẩn hóa ở máy chủ. |
-| `name` | `VARCHAR(150)` | NO | — | Tên sản phẩm đồ chơi (2–150 ký tự, không rỗng sau khi trim). |
-| `price_vnd` | `BIGINT` | NO | — | Đơn giá bán lẻ hiện hành (`> 0` VND). |
 | `status` | `VARCHAR(20)` | NO | — | Chỉ nhận `ACTIVE` \| `DISCONTINUED` (xóa mềm, cấm xóa cứng khi đã có giao dịch `BR-12`). |
 | `category` | `VARCHAR(30)` | NO | — | Chỉ nhận `ASSEMBLY` \| `DOLL` \| `EDUCATIONAL`. |
 | `brand` | `VARCHAR(80)` | NO | — | Thương hiệu đồ chơi (không rỗng sau khi trim). |
@@ -271,10 +291,10 @@ DDL khởi tạo có thể chạy tại [childstore-schema.sql](../../src/main/r
 
 | Tên cột | Kiểu PostgreSQL | Null | Khóa | Ràng buộc & Ghi chú |
 | :--- | :--- | :---: | :---: | :--- |
-| `id` | `UUID` | NO | **PK** | Khóa kỹ thuật Salespoint. |
-| `product_id` | `UUID` | NO | **FK, UK** | Quan hệ `1–1` với `TOY_PRODUCT.id`. |
-| `quantity` | `INTEGER` | NO | — | Tồn kho khả dụng (`>= 0`), đơn vị cái/bộ/hộp; ràng buộc DB không cho phép tồn âm. |
-| `version` | `BIGINT` | NO | — | Phiên bản phục vụ kiểm soát đồng thời (`BR-15`); mỗi sản phẩm chỉ có một dòng tồn kho nhờ `UNIQUE(product_id)`. |
+| `inventory_item_id` | `VARCHAR` | NO | **PK** | Định danh tồn kho do Salespoint quản lý. |
+| `product_product_id` | `VARCHAR` | YES | **FK, UK** | Liên kết một-một tới `product.product_id`. |
+| `quantity_amount` | `NUMERIC` | YES | — | Số lượng tồn do Salespoint `Quantity` quản lý. |
+| `quantity_metric` | `SMALLINT` | YES | — | Đơn vị của `Quantity`. |
 
 #### 4. `STOCK_IMPORT_RECORD` *(Bất biến / Append-only — `FR-06`, `BR-13`)*
 
@@ -282,8 +302,8 @@ DDL khởi tạo có thể chạy tại [childstore-schema.sql](../../src/main/r
 | :--- | :--- | :---: | :---: | :--- |
 | `id` | `UUID` | NO | **PK** | Khóa kỹ thuật. |
 | `import_code` | `VARCHAR(40)` | NO | **UK** | Mã phiếu nhập duy nhất (tự sinh phía máy chủ). |
-| `product_id` | `UUID` | NO | **FK** | Tham chiếu `TOY_PRODUCT.id`. |
-| `imported_by` | `UUID` | NO | **FK** | Tham chiếu `USER_ACCOUNT.id` (tài khoản `ROLE_MANAGER` thực hiện). |
+| `product_id` | `VARCHAR` | NO | **FK** | Tham chiếu `product.product_id`. |
+| `imported_by` | `VARCHAR(100)` | NO | — | Username người thực hiện, được lưu như giá trị lịch sử; không phải FK tới `USER_ACCOUNT`. |
 | `quantity` | `INTEGER` | NO | — | Số lượng nhập (`>= 1`). |
 | `imported_at` | `TIMESTAMP` | NO | — | Thời điểm do máy chủ ghi theo múi giờ nghiệp vụ `Asia/Ho_Chi_Minh` (`UTC+7`). |
 | `note` | `VARCHAR(255)` | YES | — | Ghi chú tùy chọn. Phiếu nhập là append-only: tầng nghiệp vụ không cung cấp thao tác sửa/xóa. |
@@ -292,48 +312,37 @@ DDL khởi tạo có thể chạy tại [childstore-schema.sql](../../src/main/r
 
 | Tên cột | Kiểu PostgreSQL | Null | Khóa | Ràng buộc & Ghi chú |
 | :--- | :--- | :---: | :---: | :--- |
-| `id` | `UUID` | NO | **PK** | `OrderIdentifier` của Salespoint. |
-| `order_code` | `VARCHAR(40)` | NO | **UK** | Mã hóa đơn hiển thị & tra cứu. |
-| `user_account_id` | `UUID` | NO | **FK** | Tham chiếu `USER_ACCOUNT.id` của người lập đơn (dùng kiểm tra quyền `FR-12`). |
-| `created_at` | `TIMESTAMP` | NO | — | Thời điểm tạo đơn theo múi giờ nghiệp vụ `Asia/Ho_Chi_Minh` (`UTC+7`). |
-| `status` | `VARCHAR(20)` | NO | — | Chỉ nhận `OPEN`, `PAID`, `COMPLETED`, `CANCELED` (`BR-10`); chuyển trạng thái hợp lệ do `OrderManagement` quản lý. |
-| `payment_method_type` | `VARCHAR(30)` | NO | — | Chỉ nhận `CASH` hoặc `CARD_TRANSFER`. |
-| `payment_reference` | `VARCHAR(80)` | YES | — | Mã tham chiếu mô phỏng cho `CARD_TRANSFER`; không lưu dữ liệu thẻ/ngân hàng thật. |
-| `total_vnd` | `BIGINT` | NO | — | Tổng tiền đơn hàng tính tại máy chủ, bằng tổng `ORDER_LINE.line_total_vnd`; không nhận từ trình duyệt. |
+| `order_id` | `VARCHAR` | NO | **PK** | `OrderIdentifier` do Salespoint quản lý. |
+| `user_account_id` | `VARCHAR` | YES | — | Định danh tài khoản nhân viên theo Salespoint. |
+| `date_created` | `TIMESTAMP` | YES | — | Thời điểm tạo đơn. |
+| `order_status` | `VARCHAR` | YES | — | Trạng thái đơn theo Salespoint. |
+| `payment_method` | `OID` | YES | — | Tham chiếu lưu trữ phương thức thanh toán theo mapping framework. |
+
+Không có các cột riêng `order_code`, `payment_method_type`, `payment_reference` hoặc `total_vnd` trong mapping hiện tại.
 
 #### 6. `ORDER_LINE` *(Salespoint `OrderLine`)*
 
 | Tên cột | Kiểu PostgreSQL | Null | Khóa | Ràng buộc & Ghi chú |
 | :--- | :--- | :---: | :---: | :--- |
-| `id` | `UUID` | NO | **PK** | Khóa kỹ thuật dòng hàng. |
-| `order_id` | `UUID` | NO | **FK** | Tham chiếu `ORDERS.id`. |
-| `product_id` | `UUID` | NO | **FK** | Tham chiếu `TOY_PRODUCT.id`. |
-| `product_name_snapshot` | `VARCHAR(150)` | NO | — | Bản chụp tên sản phẩm tại thời điểm bán (`BR-08`); không lấy tên hiện tại từ danh mục khi hiển thị hóa đơn cũ. |
-| `unit_price_snapshot` | `BIGINT` | NO | — | Bản chụp đơn giá `VND` tại thời điểm bán (`> 0`, `BR-08`). |
-| `quantity` | `INTEGER` | NO | — | Số lượng bán (`>= 1`, `BR-01`). |
-| `line_total_vnd` | `BIGINT` | NO | — | `unit_price_snapshot × quantity` (tính tại máy chủ; kiểm tra trong cùng transaction, `BR-04`). |
+| `order_line_id` | `VARCHAR` | NO | **PK** | Định danh dòng đơn do Salespoint quản lý. |
+| `product_id` | `VARCHAR` | YES | — | Mã sản phẩm theo định danh Salespoint. |
+| `product_name` | `VARCHAR` | YES | — | Tên sản phẩm trong dòng đơn. |
+| `price` | `VARCHAR` | YES | — | Giá dòng đơn theo mapping Salespoint. |
+| `quantity_amount` | `NUMERIC` | YES | — | Số lượng dòng đơn. |
+| `quantity_metric` | `SMALLINT` | YES | — | Đơn vị số lượng. |
+
+Đơn hàng liên kết tới các dòng qua bảng nối `orders_order_lines(order_order_id, order_lines_order_line_id)`.
 
 #### Ràng buộc toàn vẹn và tham chiếu
 
-- Dùng `NOT NULL`, `UNIQUE` và `CHECK` ở schema để bảo vệ các quy tắc đơn hàng/sản phẩm/tồn kho có thể kiểm tra trên một dòng: giá và tổng đơn > 0; `min_age >= 0`; `max_age IS NULL OR max_age >= min_age`; ngưỡng, tồn kho và `version` >= 0; số lượng nhập và số lượng dòng đơn >= 1; các mã trạng thái/nhóm/phương thức thuộc tập enum đã nêu.
-- `ORDER_LINE` có `UNIQUE(order_id, product_id)` để một sản phẩm chỉ xuất hiện một lần trong một đơn (phù hợp quy tắc cộng dồn sản phẩm trùng trong giỏ). `line_total_vnd` phải bằng `unit_price_snapshot * quantity`.
-- Không thể biểu diễn `ORDERS.total_vnd = SUM(ORDER_LINE.line_total_vnd)` bằng `CHECK` thông thường vì đây là ràng buộc nhiều dòng; `SalesCheckoutFacade`/`OrderManagement` phải tính và lưu tổng trong cùng transaction. Cùng transaction đó kiểm tra trạng thái sản phẩm, khóa tồn theo `product_id` tăng dần, hoàn tất đơn và trừ tồn (`BR-07`, `BR-15`).
-- Các FK lịch sử từ phiếu nhập, đơn hàng và dòng đơn đến sản phẩm/tài khoản không cascade-delete; dùng `RESTRICT`/`NO ACTION`. Sản phẩm hoặc tài khoản cần ngừng sử dụng thì chuyển trạng thái/vô hiệu hóa, không xóa vật lý. `STOCK_IMPORT_RECORD` append-only ở tầng nghiệp vụ; chỉ cấp quyền ghi cần thiết cho tài khoản ứng dụng.
-- Quy tắc thanh toán: `CASH` không có `payment_reference`; `CARD_TRANSFER` có mã tham chiếu mô phỏng khi thanh toán thành công. `cashReceived` (nếu nhập), tiền thối và cờ giả lập thất bại chỉ phục vụ xử lý tại quầy, không lưu trong CSDL; không lưu dữ liệu thẻ/ngân hàng thật.
+- Hibernate/Salespoint quản lý cấu trúc bảng và các khóa định danh; các quy tắc nghiệp vụ như giá dương, khoảng tuổi hợp lệ, số lượng nhập dương và chuyển trạng thái đơn được kiểm tra ở tầng Java.
+- `unique_inventory_item.product_product_id` có tính duy nhất, bảo đảm một dòng tồn kho cho mỗi sản phẩm. Khóa chống bán vượt tồn dùng `PESSIMISTIC_WRITE`; không có cột `version` trong bảng tồn kho hiện tại.
+- Tên và giá của dòng đơn được lưu trong `order_line`; các dòng gắn với đơn qua bảng nối Salespoint. Tổng tiền được tính từ dòng đơn trong nghiệp vụ checkout, không có cột tổng riêng trong bảng `orders`.
+- `STOCK_IMPORT_RECORD` bất biến ở tầng nghiệp vụ. `imported_by` lưu username chụp tại thời điểm nhập; liên kết sản phẩm dùng ID chuỗi Salespoint.
 
-#### Tổng hợp Chỉ mục (Indexes) đề xuất & 05 Enum miền nghiệp vụ
+#### Khóa và chỉ mục do mapping tạo
 
-| Bảng | Tên Index | Cột | Loại | Mục đích truy vấn |
-| :--- | :--- | :--- | :---: | :--- |
-| `USER_ACCOUNT` | `uk_user_account_username` | `(username)` | UNIQUE | Tra cứu đăng nhập và chống trùng tên tài khoản. |
-| `TOY_PRODUCT` | `uk_toy_product_sku` | `(sku)` | UNIQUE | Chống trùng mã SKU và tìm kiếm nhanh (`FR-03`). |
-| `TOY_PRODUCT` | `idx_toy_product_filter` | `(status, category, brand)` | B-TREE | Tối ưu bộ lọc đa tiêu chí `EX-04` (`PER-01` ≤ 1s). |
-| `UNIQUE_INVENTORY_ITEM` | `uk_inventory_product_id` | `(product_id)` | UNIQUE | Tra cứu & khóa đồng thời `1–1` theo sản phẩm. |
-| `STOCK_IMPORT_RECORD` | `idx_import_imported_at` | `(imported_at DESC)` | B-TREE | Sắp xếp lịch sử nhập kho mới nhất trước (`FR-06`). |
-| `STOCK_IMPORT_RECORD` | `idx_import_product_time` | `(product_id, imported_at DESC)` | B-TREE | Lọc lịch sử theo sản phẩm và vẫn sắp xếp mới nhất trước (`UC-12`). |
-| `ORDERS` | `idx_orders_user_created` | `(user_account_id, created_at DESC, id DESC)` | B-TREE | Tra cứu/phân trang đơn riêng của `ROLE_STAFF` theo thứ tự ổn định (`FR-12`). |
-| `ORDERS` | `idx_orders_created_at` | `(created_at DESC, id DESC)` | B-TREE | Tra cứu/phân trang toàn bộ đơn hàng cho `ROLE_MANAGER`. |
-| `ORDER_LINE` | `uk_order_line_order_product` | `(order_id, product_id)` | UNIQUE | Không lặp sản phẩm trong cùng đơn; hỗ trợ tải chi tiết dòng đơn theo đơn. |
+Hibernate/Salespoint tạo các khóa chính và ràng buộc duy nhất theo mapping, gồm SKU sản phẩm, mã phiếu nhập, username và liên kết một-một tồn kho/sản phẩm. Các chỉ mục truy vấn bổ sung chưa được khai báo bằng migration riêng; cần đo hiệu năng rồi mới thêm.
 
 **05 Enum miền:** `ToyCategory` (`ASSEMBLY`, `DOLL`, `EDUCATIONAL`), `ProductStatus` (`ACTIVE`, `DISCONTINUED`), `PaymentType` (`CASH`, `CARD_TRANSFER`), `OrderStatus` (`OPEN`, `PAID`, `COMPLETED`, `CANCELED` — của Salespoint), `Role` (`ROLE_MANAGER`, `ROLE_STAFF`).
 
@@ -362,7 +371,7 @@ DDL khởi tạo có thể chạy tại [childstore-schema.sql](../../src/main/r
 | Phân hệ | Interfaces / Contracts | Hooks | Slots | Ranh giới `@Transactional` & Trọng tâm |
 | :--- | :--- | :--- | :--- | :--- |
 | **`catalog`** | `ToyCatalogRepository extends Catalog<ToyProduct>` | `@PreAuthorize("hasRole('MANAGER')")` cho thêm/sửa/ngừng bán | `ToyProduct extends Product` | `ProductService.createProduct`: tạo SP + khởi tạo `UniqueInventoryItem` trong cùng tx; `changeStatus`: xóa mềm `ACTIVE` ↔ `DISCONTINUED`. |
-| **`inventory`** | `UniqueInventory`, `StockImportRepository` | Salespoint `OrderEvents` listener | `UniqueInventoryItem.version` / `PESSIMISTIC_WRITE` | `importStock`: cộng tồn + lưu `StockImportRecord` bất biến nguyên tử; `lockAndCheckStock`: khóa theo `productId` tăng dần; `getLowStockAlerts`: lọc `ACTIVE && stock <= threshold`. |
+| **`inventory`** | `UniqueInventory`, `StockImportRepository` | Salespoint `OrderEvents` listener | `PESSIMISTIC_WRITE` | `importStock`: cộng tồn + lưu `StockImportRecord` bất biến nguyên tử; `lockAndCheckStock`: khóa theo `productId` tăng dần; `getLowStockAlerts`: lọc `ACTIVE && stock <= threshold`. |
 | **`sales`** | `SalesCheckoutFacade` | `@LoggedIn`, `@Transactional` | `paymentStrategies` (`List<SimulatedPaymentStrategy>`) | `checkout`: tính lại tổng tiền server-side (`BR-04`), tạo `OPEN`, khóa & kiểm tra tồn, chạy chiến lược thanh toán; lỗi nghiệp vụ dự kiến được chuyển `CANCELED` và commit không trừ kho, còn lỗi hệ thống rollback. |
 | **`sales.payment`** | `SimulatedPaymentStrategy` | `supports(PaymentType)`, `process(...)` | `CardTransferPaymentMethod extends PaymentMethod` | Đóng gói riêng logic Tiền mặt (kiểm tra tiền khách đưa, tiền thối) và Thẻ/Chuyển khoản mô phỏng (sinh `referenceCode`), hỗ trợ `simulateFail`. |
 | **`order`** | `OrderManagement<Order>` | `@PreAuthorize("hasAnyRole('MANAGER','STAFF')")`, kiểm tra ownership `FR-12` | `OrderSummaryView`, `OrderDetailView` | `@Transactional(readOnly = true)`: ánh xạ sang DTO trong giao dịch (`open-in-view: false`), từ chối `403` nếu `ROLE_STAFF` mở đơn nhân viên khác. |
@@ -543,8 +552,8 @@ Hệ thống chỉ áp dụng các mẫu thiết kế giải quyết vấn đề
 ### 6.2. Hiệu năng, Đồng thời & Khả năng mở rộng (`PER-01`–`03`, `QR-02`, `QR-03`)
 
 - **Tắt `spring.jpa.open-in-view: false`:** Mọi dữ liệu hiển thị được ánh xạ sang DTO trong giao dịch Service, tránh giữ kết nối DB kéo dài và lỗi `LazyInitializationException`.
-- **Phân trang & Chỉ mục:** Phân trang `20` đơn/trang kèm bộ chỉ mục PostgreSQL tại [Mục 3.2](#32-data-dictionary) để đáp ứng `≤ 1s` tìm/lọc và `≤ 2s` thanh toán với ≥ 500 sản phẩm và ≥ 5.000 đơn hàng.
-- **Chống bán vượt tồn kho & chống Deadlock (`BR-15`):** `InventoryService.lockAndCheckStock` khóa bản ghi `UniqueInventoryItem` theo thứ tự **`productId` tăng dần** (dùng `PESSIMISTIC_WRITE` và/hoặc cột `version`), bảo đảm khi 02 nhân viên cùng bán món còn `1` đơn vị chỉ có `1` đơn thành công và tồn kho không bao giờ âm.
+- **Phân trang & Chỉ mục:** Phân trang `20` đơn/trang; chỉ mục bổ sung cần được đo và thiết kế theo dữ liệu thực tế để đáp ứng `≤ 1s` tìm/lọc và `≤ 2s` thanh toán với ≥ 500 sản phẩm và ≥ 5.000 đơn hàng.
+- **Chống bán vượt tồn kho & chống Deadlock (`BR-15`):** `InventoryService.lockAndCheckStock` khóa bản ghi `UniqueInventoryItem` theo thứ tự **`productId` tăng dần** bằng `PESSIMISTIC_WRITE`, bảo đảm khi 02 nhân viên cùng bán món còn `1` đơn vị chỉ có `1` đơn thành công và tồn kho không bao giờ âm.
 
 ### 6.3. Xử lý Lỗi & Ghi Log (Error Handling & Logging)
 
@@ -573,7 +582,7 @@ Hệ thống chỉ áp dụng các mẫu thiết kế giải quyết vấn đề
 #### A. Ràng buộc kỹ thuật (`CON-01` – `CON-06`)
 
 - **Ngôn ngữ & Framework:** Java 25, Spring Boot 4.1.1, **Salespoint Framework 11.0.0** (`CON-01`).
-- **Giao diện & CSDL:** Spring MVC + Thymeleaf (`CON-02`), **PostgreSQL** qua `docker-compose.yml` hoặc cục bộ (`CON-03`).
+- **Giao diện & CSDL:** Spring MVC + Thymeleaf (`CON-02`), **PostgreSQL** cục bộ hoặc container tùy chọn (`CON-03`).
 - **Tái sử dụng Framework:** Không xây dựng lại `Catalog`, `Inventory`, `Orders`, `User Accounts` (`CON-04`).
 - **Quy chuẩn mã nguồn & hồ sơ:** Phân tầng sạch, Javadoc cho lớp/phương thức nghiệp vụ chính, không lưu mật khẩu thật lên Git (`CON-05`), sơ đồ UML vẽ bằng PlantUML và báo cáo xuất PDF (`CON-06`).
 
@@ -581,7 +590,7 @@ Hệ thống chỉ áp dụng các mẫu thiết kế giải quyết vấn đề
 
 | Mã | Hạng mục cài đặt | Tệp / Gói mục tiêu | Truy vết SRS |
 | :---: | :--- | :--- | :---: |
-| **`INIT-01`** | Đã tạo Maven Wrapper, project Spring Boot + Salespoint, cấu hình PostgreSQL, `.env.example` và `application.yml` (`open-in-view: false`). | `pom.xml`, `mvnw.cmd`, `docker-compose.yml`, `application.yml` | `CON-01`–`CON-03`, `QR-08` |
+| **`INIT-01`** | Đã tạo Maven Wrapper, project Spring Boot + Salespoint, cấu hình PostgreSQL, `.env.example` và `application.yml` (`open-in-view: false`). | `pom.xml`, `mvnw.cmd`, `application.yml` | `CON-01`–`CON-03`, `QR-08` |
 | **`INIT-02`** | `SecurityConfig` (03 lớp bảo mật, CSRF, BCrypt, trang `403`) & `DataInitializer` (tài khoản mẫu + ~15–20 đồ chơi 03 nhóm). | `config/` | `FR-01`, `FR-02`, `QR-04` |
 | **`INIT-03`** | Mô hình `ToyProduct`, `ToyCatalogRepository`, `ProductService`, `ProductController` (xóa mềm, lọc `EX-04`). | `catalog/` | `FR-03`, `FR-04`, `EX-04` |
 | **`INIT-04`** | `StockImportRecord`, `StockImportRepository`, `InventoryService` (khóa `BR-15`, cảnh báo `EX-03`), `InventoryController`. | `inventory/` | `FR-05`, `FR-06`, `EX-03` |
@@ -596,9 +605,9 @@ Hệ thống chỉ áp dụng các mẫu thiết kế giải quyết vấn đề
 | :---: | :--- | :--- | :--- | :---: |
 | **`ADR-01`** | **Layered Modular Monolith + 04 mô-đun Salespoint** | Quy mô 01 cửa hàng, yêu cầu tái sử dụng Salespoint (Mục 9); tổ chức 05 Controller mỏng, 04 phân hệ nghiệp vụ trong 01 JAR. | *Loại:* Microservices, REST SPA tách biệt (phức tạp vượt quy mô). | `CON-01`, `CON-04`, `NFR-05` |
 | **`ADR-02`** | **02 vai trò nội bộ; Quản lý được hỗ trợ bán hàng** | `ROLE_STAFF` bán tại quầy và chỉ xem đơn của mình; `ROLE_MANAGER` quản trị + xem toàn bộ đơn + hỗ trợ bán khi đông khách. | *Loại:* Thêm tác nhân Khách hàng mua online (ngoài phạm vi đề bài). | `FR-01`, `FR-02`, `FR-12` |
-| **`ADR-03`** | **PostgreSQL làm CSDL chính (Docker Compose / cục bộ)** | Lưu bền vững chuẩn ACID, đáp ứng kiểm thử đồng thời thực tế; test tự động dùng H2 in-memory / Testcontainers. | *Loại:* Lưu file tạm cục bộ làm CSDL chính theo lựa chọn nhóm. | `CON-03`, `NFR-04`, `QR-03` |
+| **`ADR-03`** | **PostgreSQL làm CSDL chính (cục bộ/container tùy chọn)** | Lưu bền vững chuẩn ACID, đáp ứng kiểm thử đồng thời thực tế; test tự động dùng H2 in-memory. | *Loại:* Lưu file tạm cục bộ làm CSDL chính theo lựa chọn nhóm. | `CON-03`, `NFR-04`, `QR-03` |
 | **`ADR-04`** | **Xóa mềm `ACTIVE` / `DISCONTINUED` & khoảng tuổi `minAge`–`maxAge`** | Không mất dữ liệu đơn cũ (`BR-12`); hỗ trợ `maxAge = null` biểu thị `12+`, lọc linh hoạt theo tuổi cụ thể hoặc khoảng giao nhau. | *Loại:* Xóa cứng `DELETE` hoặc enum nhóm tuổi cố định kém linh hoạt. | `FR-04`, `EX-04`, `BR-11`, `BR-12` |
 | **`ADR-05`** | **Ngưỡng cảnh báo `EX-03` riêng từng sản phẩm (mặc định `5`)** | Linh hoạt giữa đồ chơi lắp ráp giá trị cao và đồ chơi phổ thông; loại trừ hàng `DISCONTINUED`. | *Loại:* Một ngưỡng cứng duy nhất toàn cửa hàng. | `EX-03`, `BR-14` |
 | **`ADR-06`** | **Strategy Pattern cho 02 phương thức thanh toán mô phỏng** | Tách logic `CASH` và `CARD_TRANSFER` kèm giả lập lỗi `BR-07`; dễ thêm phương thức mới không sửa luồng bán. | *Loại:* `if/else` cứng trong lớp điều phối bán hàng. | `FR-09`, `QR-06`, Câu #10 |
 | **`ADR-07`** | **Facade Pattern + Transaction nguyên tử & Khóa chống âm kho** | `SalesCheckoutFacade` giữ Controller mỏng và bảo đảm khóa `UniqueInventoryItem` theo `productId` tăng dần chống bán vượt tồn (`BR-15`). | *Loại:* Để Controller gọi trực tiếp nhiều mô-đun Salespoint rời rạc. | `FR-07`–`FR-11`, `BR-07`, `BR-15` |
-| **`ADR-08`** | **Đóng băng snapshot đơn hàng, `BIGINT` VND & Không lưu `CART` trong DB** | Bảo toàn hóa đơn cũ (`BR-08`), loại sai số làm tròn dấu phẩy động, giữ `CART` nhẹ trong `HttpSession` (xóa khi logout/hoàn tất). | *Loại:* Join trực tiếp giá hiện tại từ `TOY_PRODUCT`; dùng `float`/`double`. | `FR-08`, `FR-10`, `BR-04`, `BR-08` |
+| **`ADR-08`** | **Đóng băng giá dòng đơn bằng Salespoint & Không lưu `CART` trong DB** | Bảo toàn giá đã dùng trên dòng đơn (`BR-08`), tính tiền bằng JavaMoney, giữ `CART` nhẹ trong `HttpSession` (xóa khi logout/hoàn tất). | *Loại:* Join giá hiện tại của sản phẩm khi đọc đơn cũ; dùng `float`/`double`. | `FR-08`, `FR-10`, `BR-04`, `BR-08` |

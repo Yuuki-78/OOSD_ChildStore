@@ -7,7 +7,7 @@
 | Thông tin | Chi tiết |
 | :--- | :--- |
 | **Học phần** | Phát triển phần mềm hướng đối tượng |
-| **Hình thức** | Đồ án nhóm (03 sinh viên) |
+| **Hình thức** | Đồ án nhóm (02 sinh viên) |
 | **Mã đề tài** | **Đề tài số 16** (theo Mục 19 đề bài) |
 | **Tên đề tài** | **Quản lý cửa hàng đồ chơi trẻ em** |
 | **Nhóm sản phẩm chính** | Đồ chơi lắp ráp, búp bê, trò chơi giáo dục |
@@ -15,7 +15,6 @@
 | **Chức năng mở rộng đã chọn (02/02)** | **EX-03** (Cảnh báo sản phẩm sắp hết hàng) & **EX-04** (Lọc sản phẩm theo thuộc tính đặc thù của đồ chơi) |
 | **Công nghệ chính** | Java 25, Spring Boot 4.1.1, Salespoint Framework 11.0.0, Maven, Spring MVC + Thymeleaf, PostgreSQL |
 | **Đơn vị tiền tệ** | Việt Nam Đồng (`VND`) |
-| **Kho lưu trữ Git** | *(Cập nhật đường dẫn Git của nhóm trước khi nộp bài)* |
 
 ## 2. Thông tin nhóm thực hiện
 
@@ -25,9 +24,7 @@ Phân công tham khảo gợi ý cho nhóm 03 sinh viên tại Mục 14 của đ
 | :---: | :--- | :--- | :--- |
 | 1 | `<Họ và tên Sinh viên A>` | `<MSSV>` | Phân tích yêu cầu (`D01`), hồ sơ UML (`D02`), mô hình sản phẩm đồ chơi, quản lý danh mục, bộ lọc `EX-04` và kiểm thử liên quan. |
 | 2 | `<Họ và tên Sinh viên B>` | `<MSSV>` | Tồn kho, nhập hàng & lịch sử nhập kho, cảnh báo `EX-03`, giỏ hàng, đơn hàng và nghiệp vụ bán hàng / thanh toán mô phỏng. |
-| 3 | `<Họ và tên Sinh viên C>` | `<MSSV>` | Tài khoản & phân quyền (Quản lý / Nhân viên bán hàng), giao diện web tiếng Việt, tra cứu lịch sử đơn hàng, cấu hình PostgreSQL/Docker và hỗ trợ kiểm thử tích hợp. |
 
-> **Lưu ý:** Cả 03 thành viên cùng thống nhất mô hình miền nghiệp vụ, thiết kế lớp, cách tích hợp Salespoint Framework, quy tắc bán hàng và chịu trách nhiệm nắm vững toàn bộ luồng nghiệp vụ chính khi bảo vệ đồ án.
 
 ## 3. Bối cảnh và mục tiêu hệ thống
 
@@ -94,8 +91,7 @@ OOSD_ChildStore/
         │   ├── subsystem_diagram.puml              # Sơ đồ phân hệ kiến trúc 4 tầng
         │   └── subsystem_diagram.png               # Ảnh PNG (Hình 2 trong SDD.md)
         ├── erd/
-        │   ├── erd_diagram.puml                    # Sơ đồ ERD PostgreSQL (Crow's Foot IE)
-        │   └── erd_diagram.png                     # Ảnh PNG (Hình 3 trong SDD.md)
+        │   └── erd_diagram.puml                    # Sơ đồ ERD PostgreSQL theo mapping Salespoint
         └── sequence/
             ├── seq_sales_checkout.puml             # Sơ đồ tuần tự luồng bán hàng & thanh toán mô phỏng
             ├── seq_sales_checkout.png              # Ảnh PNG (Hình 5 trong SDD.md)
@@ -107,27 +103,53 @@ Truy cập nhanh bộ tài liệu yêu cầu (**D01**), thiết kế (**SDD — 
 - **[Đặc tả Yêu cầu Phần mềm — SRS chuẩn IEEE Std 830-1998](docs/requirement/SRS.md)** | [Mục lục D01](docs/requirement/README.md)
 - **[Tài liệu Thiết kế Phần mềm — SDD (Strategy, Facade, PostgreSQL)](docs/design/SDD.md)**
 - **Phân tích (mức SRS):** [Use Case](docs/uml/usecase/usecase_diagram.png) · [Analysis Class](docs/uml/class/analysis_class_diagram.png) · [Order State](docs/uml/state/order_state_diagram.png)
-- **Thiết kế (mức Design):** [Subsystem](docs/uml/architechture/subsystem_diagram.png) · [Design Class](docs/uml/class/design_class_diagram.png) · [ERD](docs/uml/erd/erd_diagram.png) · [Seq Bán hàng](docs/uml/sequence/seq_sales_checkout.png) · [Seq Nhập kho](docs/uml/sequence/seq_stock_import.png)
+- **Thiết kế (mức Design):** [Subsystem](docs/uml/architechture/subsystem_diagram.png) · [Design Class](docs/uml/class/design_class_diagram.png) · [ERD source](docs/uml/erd/erd_diagram.puml) · [Seq Bán hàng](docs/uml/sequence/seq_sales_checkout.png) · [Seq Nhập kho](docs/uml/sequence/seq_stock_import.png)
 
 ## 6. Chạy ứng dụng
 
 Yêu cầu JDK 25 và PostgreSQL 17 đang chạy tại `localhost:5432`, với database `childstore` và tài khoản `childstore`. PostgreSQL có thể cài trực tiếp trên Windows; **Docker không bắt buộc**. Maven Wrapper sẽ tự tải Maven khi chạy lần đầu.
 
-Khởi tạo mô hình dữ liệu PostgreSQL (schema `childstore`, gồm 06 bảng theo ERD) trước khi chạy ứng dụng:
+Ứng dụng dùng schema PostgreSQL `childstore`. Với database mới/rỗng, trước hết tạo database `childstore` nếu chưa có, sau đó chạy SQL bootstrap/migration một lần:
 
 ```powershell
-psql -h localhost -p 5432 -U childstore -d childstore -v ON_ERROR_STOP=1 -1 -f src/main/resources/db/childstore-schema.sql
+psql -h localhost -p 5432 -U childstore -d childstore -v ON_ERROR_STOP=1 -f src/main/resources/db/migrate-childstore-to-salespoint.sql
 ```
 
-Lệnh có thể chạy lại và sẽ không xóa dữ liệu hiện có. PostgreSQL sẽ hỏi mật khẩu tài khoản `childstore` nếu chưa được cấu hình qua `.pgpass`.
+SQL này tạo schema `childstore` nếu chưa có, rồi tạo 8 bảng chính của ứng dụng: `product`, `user_account`, `user_account_roles`, `unique_inventory_item`, `stock_import_record`, `orders`, `order_line` và `orders_order_lines`. SQL không tạo database PostgreSQL, không chèn dữ liệu mẫu và không tạo toàn bộ bảng nội bộ của Salespoint Framework.
+
+Sau khi chạy SQL, chạy ứng dụng:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Mở `http://localhost:8080`; trang khởi đầu hiện công khai, các tuyến ứng dụng khác yêu cầu đăng nhập. Chạy kiểm thử bằng `.\mvnw.cmd test` (dùng H2, không cần PostgreSQL). Kết nối database đọc từ biến môi trường `DB_URL`, `DB_USERNAME` và `DB_PASSWORD`; không lưu mật khẩu thật vào Git. Du an khong su dung Docker hoac Testcontainers. `.env.example` chi danh sach bien de ket noi PostgreSQL 16/17 cai dat cuc bo.
+Với database mới/rỗng, Hibernate sẽ dùng `ddl-auto=update` để tạo các bảng nội bộ Salespoint Framework còn thiếu. Với database cũ, Hibernate cũng cập nhật mapping `product` legacy và tạo các bảng framework còn thiếu.
 
-Schema PostgreSQL đã được tạo; project hiện vẫn là bộ khung khởi tạo và các nghiệp vụ bán hàng, quản lý sản phẩm, phân quyền cùng JPA mapping sẽ được triển khai tiếp.
+Nếu database cũ có dữ liệu, sao lưu trước rồi chạy SQL migration một lần:
+
+```powershell
+psql -h localhost -p 5432 -U childstore -d childstore -v ON_ERROR_STOP=1 -f src/main/resources/db/migrate-childstore-to-salespoint.sql
+```
+
+SQL giữ nguyên các dòng trong bảng Salespoint `product`, nhưng chỉ xóa các bảng mapping cũ khi chúng rỗng. Nếu phát hiện dữ liệu trong bảng cũ sẽ bị thay thế, SQL dừng mà không xóa. Sau đó chạy lại:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Nếu chưa cài `psql`, có thể chạy file SQL bằng pgAdmin. Nếu không muốn chạy SQL bootstrap/migration, vẫn có thể tạo schema thủ công rồi để Hibernate tạo bảng:
+
+```powershell
+psql -h localhost -p 5432 -U childstore -d childstore -v ON_ERROR_STOP=1 -c "CREATE SCHEMA IF NOT EXISTS childstore AUTHORIZATION childstore;"
+```
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Mở `http://localhost:8080`; trang khởi đầu hiện công khai, các tuyến ứng dụng khác yêu cầu đăng nhập. Chạy kiểm thử bằng `.\mvnw.cmd test` (dùng H2, không cần PostgreSQL). Kết nối database đọc từ biến môi trường hoặc file `.env` cục bộ; `DB_URL` cần giữ `currentSchema=childstore`.
+
+`CatalogInventoryDataInitializer` chỉ bổ sung sản phẩm/tồn kho mẫu còn thiếu, không đặt lại dữ liệu đã có. Đặt `CHILDSTORE_SEED_MANAGER_PASSWORD` trong `.env` để tạo tài khoản quản lý phát triển `manager` khi tài khoản chưa tồn tại. Xóa biến này sau khi khởi tạo nếu không muốn tạo lại; tài khoản đã lưu trong database vẫn tồn tại cho đến khi bị xóa riêng. Không commit `.env` hoặc mật khẩu thật.
 
 ## 7. Tài liệu tham khảo
 
