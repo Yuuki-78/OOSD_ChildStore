@@ -3,6 +3,9 @@ package com.oosd.childstore.config;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
 
@@ -13,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class FormatHelper {
 
     private final DecimalFormat vndFormat;
+    private final DateTimeFormatter dateTimeFormatter;
 
     public FormatHelper() {
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.of("vi", "VN"));
@@ -23,6 +27,8 @@ public class FormatHelper {
         vndFormat.setGroupingUsed(true);
         vndFormat.setGroupingSize(3);
         vndFormat.setMaximumFractionDigits(0);
+        dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+                .withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
     }
 
     /**
@@ -44,5 +50,15 @@ public class FormatHelper {
             return "0 ₫";
         }
         return vndFormat.format(value.setScale(0, java.math.RoundingMode.HALF_UP)) + " ₫";
+    }
+
+    /**
+     * Định dạng thời điểm theo múi giờ Việt Nam.
+     */
+    public String formatDateTime(Instant instant) {
+        if (instant == null) {
+            return "";
+        }
+        return dateTimeFormatter.format(instant);
     }
 }
