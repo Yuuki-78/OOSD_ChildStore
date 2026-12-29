@@ -226,11 +226,13 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 
 *Hình 3. Sơ đồ quan hệ thực thể ERD (ký pháp Crow's Foot IE) cho PostgreSQL.* [Mã PlantUML](../uml/erd/erd_diagram.puml) · [Đối chiếu Analysis Class Diagram mức SRS](../uml/class/analysis_class_diagram.png)
 
+DDL khởi tạo có thể chạy tại [childstore-schema.sql](../../src/main/resources/db/childstore-schema.sql); script tạo 06 bảng trong PostgreSQL schema `childstore`, kèm khóa, chỉ mục và ràng buộc dữ liệu. Script được chạy riêng theo hướng dẫn trong README; các JPA mapping nghiệp vụ vẫn là hạng mục triển khai tiếp theo.
+
 **Quy ước mô hình dữ liệu:**
 
 - **`PK`:** Khóa chính (`UUID`) · **`UK`:** Khóa duy nhất · **`FK`:** Khóa ngoại quan hệ · **`snapshot`:** Dữ liệu đóng băng tại thời điểm giao dịch (`BR-08`).
-- **Không có bảng `CART`:** Giỏ hàng của Salespoint là đối tượng tạm trong phiên làm việc (`HttpSession`), chỉ được chuyển thành `ORDERS` và `ORDER_LINE` khi xác nhận bán hàng thành công.
-- **Định dạng tiền tệ:** Toàn bộ cột tiền (`price_vnd`, `unit_price_snapshot`, `line_total_vnd`, `total_vnd`) dùng **`BIGINT`** lưu số nguyên đồng `VND` để loại bỏ sai số số thực.
+- **Không có bảng `CART`:** Giỏ hàng của Salespoint là đối tượng tạm trong phiên làm việc (`HttpSession`). Sau khi máy chủ tính lại giỏ, một lần checkout được ghi thành `ORDERS`/`ORDER_LINE` ở trạng thái `OPEN`; giao dịch thành công chuyển qua `PAID` tới `COMPLETED`, còn kiểm tra tồn/trạng thái không đạt hoặc thanh toán mô phỏng thất bại chuyển thành `CANCELED` để đối soát. Các trạng thái không thành công không làm giảm tồn kho; giỏ vẫn được giữ lại.
+- **Định dạng tiền tệ:** Toàn bộ cột tiền (`price_vnd`, `unit_price_snapshot`, `line_total_vnd`, `total_vnd`) dùng **`BIGINT`** lưu số nguyên đồng `VND` để loại bỏ sai số số thực. `cashReceived` và tiền thối là dữ liệu xử lý tạm của `CashPaymentStrategy`; tiền thối được tính từ tiền nhận trừ tổng đơn, không lưu lặp vào hóa đơn. CSDL chỉ lưu loại thanh toán và mã tham chiếu mô phỏng khi áp dụng.
 
 <a id="32-data-dictionary"></a>
 
@@ -241,23 +243,23 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | Tên cột | Kiểu PostgreSQL | Null | Khóa | Ràng buộc & Ghi chú |
 | :--- | :--- | :---: | :---: | :--- |
 | `id` | `UUID` | NO | **PK** | Định danh duy nhất tài khoản Salespoint. |
-| `username` | `VARCHAR(100)` | NO | **UK** | Tên đăng nhập duy nhất toàn cửa hàng. |
-| `password_hash` | `VARCHAR(255)` | NO | — | Mật khẩu băm một chiều **BCrypt** (`NFR-02`). |
+| `username` | `VARCHAR(100)` | NO | **UK** | Tên đăng nhập duy nhất toàn cửa hàng; so sánh theo quy ước nhất quán của User Accounts. |
+| `password_hash` | `VARCHAR(255)` | NO | — | Mật khẩu băm một chiều **BCrypt** (`NFR-02`); không lưu mật khẩu rõ. |
 | `full_name` | `VARCHAR(150)` | NO | — | Họ tên hiển thị trên hóa đơn và lịch sử nhập kho. |
-| `role` | `VARCHAR(30)` | NO | — | `ROLE_MANAGER` hoặc `ROLE_STAFF`. |
-| `enabled` | `BOOLEAN` | NO | — | Chỉ tài khoản đang kích hoạt mới đăng nhập được. |
+| `role` | `VARCHAR(30)` | NO | — | Chỉ nhận `ROLE_MANAGER` hoặc `ROLE_STAFF`. |
+| `enabled` | `BOOLEAN` | NO | — | Chỉ tài khoản đang kích hoạt mới đăng nhập được; vô hiệu hóa thay cho xóa tài khoản có giao dịch. |
 
 #### 2. `TOY_PRODUCT` *(`ToyProduct extends Product`)*
 
 | Tên cột | Kiểu PostgreSQL | Null | Khóa | Ràng buộc & Ghi chú |
 | :--- | :--- | :---: | :---: | :--- |
 | `id` | `UUID` | NO | **PK** | `ProductIdentifier` của Salespoint. |
-| `sku` | `VARCHAR(30)` | NO | **UK** | Mã kinh doanh chuẩn hóa in hoa, 3–30 ký tự, duy nhất. |
-| `name` | `VARCHAR(150)` | NO | — | Tên sản phẩm đồ chơi (2–150 ký tự). |
+| `sku` | `VARCHAR(30)` | NO | **UK** | Mã kinh doanh chuẩn hóa in hoa, 3–30 ký tự, duy nhất; ghi nhận SKU chuẩn hóa ở máy chủ. |
+| `name` | `VARCHAR(150)` | NO | — | Tên sản phẩm đồ chơi (2–150 ký tự, không rỗng sau khi trim). |
 | `price_vnd` | `BIGINT` | NO | — | Đơn giá bán lẻ hiện hành (`> 0` VND). |
-| `status` | `VARCHAR(20)` | NO | — | `ACTIVE` \| `DISCONTINUED` (xóa mềm, cấm xóa cứng khi đã có giao dịch `BR-12`). |
-| `category` | `VARCHAR(30)` | NO | — | `ASSEMBLY` \| `DOLL` \| `EDUCATIONAL`. |
-| `brand` | `VARCHAR(80)` | NO | — | Thương hiệu đồ chơi (không rỗng). |
+| `status` | `VARCHAR(20)` | NO | — | Chỉ nhận `ACTIVE` \| `DISCONTINUED` (xóa mềm, cấm xóa cứng khi đã có giao dịch `BR-12`). |
+| `category` | `VARCHAR(30)` | NO | — | Chỉ nhận `ASSEMBLY` \| `DOLL` \| `EDUCATIONAL`. |
+| `brand` | `VARCHAR(80)` | NO | — | Thương hiệu đồ chơi (không rỗng sau khi trim). |
 | `min_age` | `INTEGER` | NO | — | Độ tuổi tối thiểu (`>= 0`). |
 | `max_age` | `INTEGER` | YES | — | `NULL` biểu thị dạng `minAge+` (vd `12+`); nếu khác `NULL` thì `max_age >= min_age` (`BR-11`). |
 | `low_stock_threshold` | `INTEGER` | NO | — | Ngưỡng cảnh báo `EX-03` (`>= 0`, mặc định `5`, `BR-14`). |
@@ -271,8 +273,8 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | :--- | :--- | :---: | :---: | :--- |
 | `id` | `UUID` | NO | **PK** | Khóa kỹ thuật Salespoint. |
 | `product_id` | `UUID` | NO | **FK, UK** | Quan hệ `1–1` với `TOY_PRODUCT.id`. |
-| `quantity` | `INTEGER` | NO | — | Tồn kho khả dụng (`>= 0`), đơn vị cái/bộ/hộp. |
-| `version` | `BIGINT` | NO | — | Phiên bản phục vụ kiểm soát đồng thời (`BR-15`). |
+| `quantity` | `INTEGER` | NO | — | Tồn kho khả dụng (`>= 0`), đơn vị cái/bộ/hộp; ràng buộc DB không cho phép tồn âm. |
+| `version` | `BIGINT` | NO | — | Phiên bản phục vụ kiểm soát đồng thời (`BR-15`); mỗi sản phẩm chỉ có một dòng tồn kho nhờ `UNIQUE(product_id)`. |
 
 #### 4. `STOCK_IMPORT_RECORD` *(Bất biến / Append-only — `FR-06`, `BR-13`)*
 
@@ -283,8 +285,8 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | `product_id` | `UUID` | NO | **FK** | Tham chiếu `TOY_PRODUCT.id`. |
 | `imported_by` | `UUID` | NO | **FK** | Tham chiếu `USER_ACCOUNT.id` (tài khoản `ROLE_MANAGER` thực hiện). |
 | `quantity` | `INTEGER` | NO | — | Số lượng nhập (`>= 1`). |
-| `imported_at` | `TIMESTAMP` | NO | — | Thời điểm ghi nhận phía máy chủ (`UTC+7`). |
-| `note` | `VARCHAR(255)` | YES | — | Ghi chú tùy chọn. Không cho phép sửa/xóa sau khi lưu. |
+| `imported_at` | `TIMESTAMP` | NO | — | Thời điểm do máy chủ ghi theo múi giờ nghiệp vụ `Asia/Ho_Chi_Minh` (`UTC+7`). |
+| `note` | `VARCHAR(255)` | YES | — | Ghi chú tùy chọn. Phiếu nhập là append-only: tầng nghiệp vụ không cung cấp thao tác sửa/xóa. |
 
 #### 5. `ORDERS` *(Salespoint `Order`)*
 
@@ -293,11 +295,11 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | `id` | `UUID` | NO | **PK** | `OrderIdentifier` của Salespoint. |
 | `order_code` | `VARCHAR(40)` | NO | **UK** | Mã hóa đơn hiển thị & tra cứu. |
 | `user_account_id` | `UUID` | NO | **FK** | Tham chiếu `USER_ACCOUNT.id` của người lập đơn (dùng kiểm tra quyền `FR-12`). |
-| `created_at` | `TIMESTAMP` | NO | — | Thời điểm tạo đơn (`UTC+7`). |
-| `status` | `VARCHAR(20)` | NO | — | `OPEN`, `PAID`, `COMPLETED`, `CANCELED` (`BR-10`). |
-| `payment_method_type` | `VARCHAR(30)` | NO | — | `CASH` hoặc `CARD_TRANSFER`. |
-| `payment_reference` | `VARCHAR(80)` | YES | — | Mã tham chiếu mô phỏng (với `CARD_TRANSFER`). |
-| `total_vnd` | `BIGINT` | NO | — | Tổng tiền đơn hàng tính tại máy chủ (`= SUM(ORDER_LINE.line_total_vnd)`). |
+| `created_at` | `TIMESTAMP` | NO | — | Thời điểm tạo đơn theo múi giờ nghiệp vụ `Asia/Ho_Chi_Minh` (`UTC+7`). |
+| `status` | `VARCHAR(20)` | NO | — | Chỉ nhận `OPEN`, `PAID`, `COMPLETED`, `CANCELED` (`BR-10`); chuyển trạng thái hợp lệ do `OrderManagement` quản lý. |
+| `payment_method_type` | `VARCHAR(30)` | NO | — | Chỉ nhận `CASH` hoặc `CARD_TRANSFER`. |
+| `payment_reference` | `VARCHAR(80)` | YES | — | Mã tham chiếu mô phỏng cho `CARD_TRANSFER`; không lưu dữ liệu thẻ/ngân hàng thật. |
+| `total_vnd` | `BIGINT` | NO | — | Tổng tiền đơn hàng tính tại máy chủ, bằng tổng `ORDER_LINE.line_total_vnd`; không nhận từ trình duyệt. |
 
 #### 6. `ORDER_LINE` *(Salespoint `OrderLine`)*
 
@@ -306,10 +308,18 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | `id` | `UUID` | NO | **PK** | Khóa kỹ thuật dòng hàng. |
 | `order_id` | `UUID` | NO | **FK** | Tham chiếu `ORDERS.id`. |
 | `product_id` | `UUID` | NO | **FK** | Tham chiếu `TOY_PRODUCT.id`. |
-| `product_name_snapshot` | `VARCHAR(150)` | NO | — | Bản chụp tên sản phẩm tại thời điểm bán (`BR-08`). |
-| `unit_price_snapshot` | `BIGINT` | NO | — | Bản chụp đơn giá `VND` tại thời điểm bán (`BR-08`). |
+| `product_name_snapshot` | `VARCHAR(150)` | NO | — | Bản chụp tên sản phẩm tại thời điểm bán (`BR-08`); không lấy tên hiện tại từ danh mục khi hiển thị hóa đơn cũ. |
+| `unit_price_snapshot` | `BIGINT` | NO | — | Bản chụp đơn giá `VND` tại thời điểm bán (`> 0`, `BR-08`). |
 | `quantity` | `INTEGER` | NO | — | Số lượng bán (`>= 1`, `BR-01`). |
-| `line_total_vnd` | `BIGINT` | NO | — | `unit_price_snapshot × quantity` (tính tại máy chủ, `BR-04`). |
+| `line_total_vnd` | `BIGINT` | NO | — | `unit_price_snapshot × quantity` (tính tại máy chủ; kiểm tra trong cùng transaction, `BR-04`). |
+
+#### Ràng buộc toàn vẹn và tham chiếu
+
+- Dùng `NOT NULL`, `UNIQUE` và `CHECK` ở schema để bảo vệ các quy tắc đơn hàng/sản phẩm/tồn kho có thể kiểm tra trên một dòng: giá và tổng đơn > 0; `min_age >= 0`; `max_age IS NULL OR max_age >= min_age`; ngưỡng, tồn kho và `version` >= 0; số lượng nhập và số lượng dòng đơn >= 1; các mã trạng thái/nhóm/phương thức thuộc tập enum đã nêu.
+- `ORDER_LINE` có `UNIQUE(order_id, product_id)` để một sản phẩm chỉ xuất hiện một lần trong một đơn (phù hợp quy tắc cộng dồn sản phẩm trùng trong giỏ). `line_total_vnd` phải bằng `unit_price_snapshot * quantity`.
+- Không thể biểu diễn `ORDERS.total_vnd = SUM(ORDER_LINE.line_total_vnd)` bằng `CHECK` thông thường vì đây là ràng buộc nhiều dòng; `SalesCheckoutFacade`/`OrderManagement` phải tính và lưu tổng trong cùng transaction. Cùng transaction đó kiểm tra trạng thái sản phẩm, khóa tồn theo `product_id` tăng dần, hoàn tất đơn và trừ tồn (`BR-07`, `BR-15`).
+- Các FK lịch sử từ phiếu nhập, đơn hàng và dòng đơn đến sản phẩm/tài khoản không cascade-delete; dùng `RESTRICT`/`NO ACTION`. Sản phẩm hoặc tài khoản cần ngừng sử dụng thì chuyển trạng thái/vô hiệu hóa, không xóa vật lý. `STOCK_IMPORT_RECORD` append-only ở tầng nghiệp vụ; chỉ cấp quyền ghi cần thiết cho tài khoản ứng dụng.
+- Quy tắc thanh toán: `CASH` không có `payment_reference`; `CARD_TRANSFER` có mã tham chiếu mô phỏng khi thanh toán thành công. `cashReceived` (nếu nhập), tiền thối và cờ giả lập thất bại chỉ phục vụ xử lý tại quầy, không lưu trong CSDL; không lưu dữ liệu thẻ/ngân hàng thật.
 
 #### Tổng hợp Chỉ mục (Indexes) đề xuất & 05 Enum miền nghiệp vụ
 
@@ -320,8 +330,10 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | `TOY_PRODUCT` | `idx_toy_product_filter` | `(status, category, brand)` | B-TREE | Tối ưu bộ lọc đa tiêu chí `EX-04` (`PER-01` ≤ 1s). |
 | `UNIQUE_INVENTORY_ITEM` | `uk_inventory_product_id` | `(product_id)` | UNIQUE | Tra cứu & khóa đồng thời `1–1` theo sản phẩm. |
 | `STOCK_IMPORT_RECORD` | `idx_import_imported_at` | `(imported_at DESC)` | B-TREE | Sắp xếp lịch sử nhập kho mới nhất trước (`FR-06`). |
-| `ORDERS` | `idx_orders_user_created` | `(user_account_id, created_at DESC)` | B-TREE | Tra cứu đơn riêng của `ROLE_STAFF` (`FR-12`). |
-| `ORDERS` | `idx_orders_created_at` | `(created_at DESC)` | B-TREE | Tra cứu toàn bộ đơn hàng cho `ROLE_MANAGER`. |
+| `STOCK_IMPORT_RECORD` | `idx_import_product_time` | `(product_id, imported_at DESC)` | B-TREE | Lọc lịch sử theo sản phẩm và vẫn sắp xếp mới nhất trước (`UC-12`). |
+| `ORDERS` | `idx_orders_user_created` | `(user_account_id, created_at DESC, id DESC)` | B-TREE | Tra cứu/phân trang đơn riêng của `ROLE_STAFF` theo thứ tự ổn định (`FR-12`). |
+| `ORDERS` | `idx_orders_created_at` | `(created_at DESC, id DESC)` | B-TREE | Tra cứu/phân trang toàn bộ đơn hàng cho `ROLE_MANAGER`. |
+| `ORDER_LINE` | `uk_order_line_order_product` | `(order_id, product_id)` | UNIQUE | Không lặp sản phẩm trong cùng đơn; hỗ trợ tải chi tiết dòng đơn theo đơn. |
 
 **05 Enum miền:** `ToyCategory` (`ASSEMBLY`, `DOLL`, `EDUCATIONAL`), `ProductStatus` (`ACTIVE`, `DISCONTINUED`), `PaymentType` (`CASH`, `CARD_TRANSFER`), `OrderStatus` (`OPEN`, `PAID`, `COMPLETED`, `CANCELED` — của Salespoint), `Role` (`ROLE_MANAGER`, `ROLE_STAFF`).
 
@@ -351,7 +363,7 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | :--- | :--- | :--- | :--- | :--- |
 | **`catalog`** | `ToyCatalogRepository extends Catalog<ToyProduct>` | `@PreAuthorize("hasRole('MANAGER')")` cho thêm/sửa/ngừng bán | `ToyProduct extends Product` | `ProductService.createProduct`: tạo SP + khởi tạo `UniqueInventoryItem` trong cùng tx; `changeStatus`: xóa mềm `ACTIVE` ↔ `DISCONTINUED`. |
 | **`inventory`** | `UniqueInventory`, `StockImportRepository` | Salespoint `OrderEvents` listener | `UniqueInventoryItem.version` / `PESSIMISTIC_WRITE` | `importStock`: cộng tồn + lưu `StockImportRecord` bất biến nguyên tử; `lockAndCheckStock`: khóa theo `productId` tăng dần; `getLowStockAlerts`: lọc `ACTIVE && stock <= threshold`. |
-| **`sales`** | `SalesCheckoutFacade` | `@LoggedIn`, `@Transactional` | `paymentStrategies` (`List<SimulatedPaymentStrategy>`) | `checkout`: tính lại tổng tiền server-side (`BR-04`), khóa & kiểm tra tồn, chạy chiến lược thanh toán, `payOrder` → `completeOrder` hoặc `cancelOrder` trong cùng tx. |
+| **`sales`** | `SalesCheckoutFacade` | `@LoggedIn`, `@Transactional` | `paymentStrategies` (`List<SimulatedPaymentStrategy>`) | `checkout`: tính lại tổng tiền server-side (`BR-04`), tạo `OPEN`, khóa & kiểm tra tồn, chạy chiến lược thanh toán; lỗi nghiệp vụ dự kiến được chuyển `CANCELED` và commit không trừ kho, còn lỗi hệ thống rollback. |
 | **`sales.payment`** | `SimulatedPaymentStrategy` | `supports(PaymentType)`, `process(...)` | `CardTransferPaymentMethod extends PaymentMethod` | Đóng gói riêng logic Tiền mặt (kiểm tra tiền khách đưa, tiền thối) và Thẻ/Chuyển khoản mô phỏng (sinh `referenceCode`), hỗ trợ `simulateFail`. |
 | **`order`** | `OrderManagement<Order>` | `@PreAuthorize("hasAnyRole('MANAGER','STAFF')")`, kiểm tra ownership `FR-12` | `OrderSummaryView`, `OrderDetailView` | `@Transactional(readOnly = true)`: ánh xạ sang DTO trong giao dịch (`open-in-view: false`), từ chối `403` nếu `ROLE_STAFF` mở đơn nhân viên khác. |
 
@@ -405,7 +417,7 @@ Hệ thống chỉ áp dụng các mẫu thiết kế giải quyết vấn đề
 
 *Hình 5. Sequence Diagram cho luồng bán hàng tại quầy và thanh toán mô phỏng.* [Mã PlantUML](../uml/sequence/seq_sales_checkout.puml)
 
-- **Điểm kiểm chứng:** Tính lại tổng tiền từ giá niêm yết (`BR-04`) → khóa & kiểm tra trạng thái `ACTIVE` + tồn kho (`BR-02`, `BR-15`) → nhánh lỗi thiếu tồn/ngừng bán từ chối toàn bộ và giữ giỏ → nhánh hợp lệ tạo `Order` (`OPEN`, đóng băng đơn giá `BR-08`) → gọi `SimulatedPaymentStrategy.process(...)` → nhánh giả lập thất bại chuyển `CANCELED` (không trừ tồn, giữ giỏ) → nhánh thành công `payOrder` (`PAID`) → `completeOrder` (`COMPLETED`, trừ tồn kho) → `Cart.clear()` → PRG hiển thị hóa đơn.
+- **Điểm kiểm chứng:** Tính lại tổng tiền từ giá niêm yết (`BR-04`) → tạo `Order` (`OPEN`, đóng băng đơn giá `BR-08`) → khóa & kiểm tra trạng thái `ACTIVE` + tồn kho (`BR-02`, `BR-15`) → nhánh lỗi thiếu tồn/ngừng bán chuyển `CANCELED`, commit dấu vết nhưng giữ nguyên tồn và giỏ → nhánh hợp lệ gọi `SimulatedPaymentStrategy.process(...)` → nhánh giả lập thất bại chuyển `CANCELED` (không trừ tồn, giữ giỏ) → nhánh thành công `payOrder` (`PAID`) → `completeOrder` (`COMPLETED`, trừ tồn kho) → `Cart.clear()` → PRG hiển thị hóa đơn.
 
 #### B. Luồng nhập thêm hàng và cập nhật cảnh báo (`UC-11` / `FR-06` / `EX-03`)
 
@@ -539,12 +551,13 @@ Hệ thống chỉ áp dụng các mẫu thiết kế giải quyết vấn đề
 | Ngoại lệ / Tình huống | HTTP Status | Xử lý UX & Tác động dữ liệu |
 | :--- | :---: | :--- |
 | Lỗi dữ liệu đầu vào (`InvalidProductException`, `DuplicateSkuException`, `InvalidImportQuantityException`, `InvalidAgeFilterException`, `InvalidCartQuantityException`) | `400` | Giữ dữ liệu form/giỏ không lỗi, hiển thị thông báo tiếng Việt rõ trường vi phạm; không đổi DB. |
-| Lỗi thanh toán mô phỏng (`simulateFail = true` hoặc tiền khách đưa < tổng đơn) | `400` | Giữ nguyên giỏ hàng, thông báo lý do rõ ràng; **không trừ tồn kho** (`BR-07`). |
-| Thiếu tồn kho / sản phẩm `DISCONTINUED` / xung đột đồng thời (`InsufficientStockException`, `ProductDiscontinuedException`) | `409` | Rollback toàn bộ transaction, nêu rõ tên sản phẩm & số tồn còn lại, giữ nguyên giỏ. |
+| Lỗi thanh toán mô phỏng (`simulateFail = true` hoặc tiền khách đưa < tổng đơn) | `400` | Ghi đơn `CANCELED` để đối soát, giữ nguyên giỏ hàng và tồn kho; thông báo lý do rõ ràng (`BR-07`). |
+| Thiếu tồn kho / sản phẩm `DISCONTINUED` / xung đột đồng thời (`InsufficientStockException`, `ProductDiscontinuedException`) | `409` | Ghi đơn `CANCELED` trong transaction, không trừ tồn; nêu rõ tên sản phẩm & số tồn còn lại, giữ nguyên giỏ. |
 | Vi phạm quyền / CSRF (`AccessDeniedException`, `InvalidCsrfTokenException`) | `403` | Render `templates/error/403.html`; không đổi dữ liệu. |
 | Không tìm thấy sản phẩm / đơn hàng | `404` | Render `templates/error/404.html`. |
 | Lỗi hệ thống không mong đợi | `500` | Rollback transaction, render `templates/error/500.html` thông báo chung, **không lộ stack trace**. |
 
+- Các nhánh từ chối nghiệp vụ sau khi tạo `OPEN` là kết quả checkout có kiểm soát: Facade hủy đơn và hoàn tất transaction để giữ `CANCELED`, rồi mới trả lỗi hiển thị cho Controller. Chỉ lỗi hệ thống bất ngờ mới rollback transaction này.
 - **Ghi log (SLF4J / Logback, múi giờ `UTC+7`):** `INFO` cho khởi tạo mẫu, nhập kho (`importCode`, `sku`, `quantity`, `performedBy`), chốt đơn (`orderCode`, `paymentType`, `totalVnd`); `WARN` cho truy cập trái quyền `403`, thiếu tồn kho, lỗi nhập liệu; `ERROR` cho lỗi `500` (stack trace chỉ ghi trên máy chủ). **Cấm ghi log:** `password`, `JSESSIONID`, giá trị `DB_PASSWORD` / `CHILDSTORE_SEED_*_PASSWORD`.
 
 ---

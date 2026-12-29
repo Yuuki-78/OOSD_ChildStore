@@ -54,6 +54,11 @@ activate Cart
 Cart --> Facade : danh sách dòng hàng & totalVnd
 deactivate Cart
 
+Facade -> OrdMgmt : Tạo Order trạng thái OPEN\n(lưu snapshot đơn giá BR-08)
+activate OrdMgmt
+OrdMgmt --> Facade : order (OPEN)
+deactivate OrdMgmt
+
 Facade -> InvSvc : lockAndCheckStock(cart)
 activate InvSvc
 InvSvc -> Inv : Khóa bản ghi tồn kho\nvà kiểm tra trạng thái ACTIVE (BR-02, BR-15)
@@ -64,17 +69,16 @@ deactivate Inv
 alt Thiếu tồn kho hoặc sản phẩm NGỪNG KINH DOANH
     InvSvc --> Facade : ném ngoại lệ nghiệp vụ
     deactivate InvSvc
+    Facade -> OrdMgmt : cancelOrder(order) -> CANCELED
+    activate OrdMgmt
+    OrdMgmt --> Facade : đã hủy (không trừ tồn)
+    deactivate OrdMgmt
     Facade --> Ctrl : từ chối giao dịch (giữ nguyên giỏ)
     Ctrl --> Staff : Hiển thị lý do & số tồn còn lại
 else Đủ tồn kho và toàn bộ sản phẩm hợp lệ
     activate InvSvc
     InvSvc --> Facade : hợp lệ (đang giữ khóa)
     deactivate InvSvc
-
-    Facade -> OrdMgmt : Tạo Order trạng thái OPEN\n(lưu snapshot đơn giá BR-08)
-    activate OrdMgmt
-    OrdMgmt --> Facade : order (OPEN)
-    deactivate OrdMgmt
 
     Facade -> PayStrat : process(totalVnd, request)
     activate PayStrat
