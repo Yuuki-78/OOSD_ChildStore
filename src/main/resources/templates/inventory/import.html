@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nhập thêm hàng - ChildStore</title>
+</head>
+<body>
+<main>
+    <h1>Nhập thêm hàng</h1>
+
+    <div th:if="${#fields.hasErrors('stockImportForm.*')}">
+        <p>Dữ liệu nhập chưa hợp lệ.</p>
+        <ul>
+            <li th:each="error : ${#fields.errors('stockImportForm.*')}" th:text="${error}"></li>
+        </ul>
+    </div>
+
+    <form th:object="${stockImportForm}" th:action="@{/inventory/import}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <label for="productId">Sản phẩm</label>
+        <select id="productId" th:field="*{productId}">
+            <option th:each="product : ${products}"
+                    th:value="${product.id}"
+                    th:text="${product.sku + ' - ' + product.name}">
+            </option>
+        </select>
+
+        <label for="quantity">Số lượng</label>
+        <input id="quantity" type="number" min="1" th:field="*{quantity}">
+
+        <label for="note">Ghi chú</label>
+        <textarea id="note" th:field="*{note}" maxlength="255"></textarea>
+
+        <button type="submit">Lưu phiếu nhập</button>
+        <a th:href="@{/inventory}">Hủy</a>
+    </form>
+</main>
+</body>
+</html>

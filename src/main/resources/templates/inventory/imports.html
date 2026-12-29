@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lịch sử nhập kho - ChildStore</title>
+</head>
+<body>
+<main>
+    <h1>Lịch sử nhập kho</h1>
+    <p><a th:href="@{/inventory/import}">Nhập thêm hàng</a></p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Mã phiếu</th>
+            <th>SKU</th>
+            <th>Số lượng</th>
+            <th>Thời gian</th>
+            <th>Người thực hiện</th>
+            <th>Ghi chú</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="record : ${imports}">
+            <td th:text="${record.importCode}"></td>
+            <td th:text="${record.product.sku}"></td>
+            <td th:text="${record.quantity}"></td>
+            <td th:text="${record.importedAt}"></td>
+            <td th:text="${record.importedBy}"></td>
+            <td th:text="${record.note}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
