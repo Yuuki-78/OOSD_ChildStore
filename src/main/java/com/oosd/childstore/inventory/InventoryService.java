@@ -58,7 +58,10 @@ public class InventoryService {
      * @param requested số lượng yêu cầu theo từng sản phẩm
      * @return danh sách dòng tồn kho đã khóa
      */
-    @Transactional
+    @Transactional(noRollbackFor = {
+            InsufficientStockException.class,
+            ProductDiscontinuedException.class
+    })
     public List<UniqueInventoryItem> lockAndCheckStock(
             Map<Product.ProductIdentifier, Integer> requested) {
         if (requested == null || requested.isEmpty()) {
