@@ -4,6 +4,7 @@ import com.oosd.childstore.catalog.ProductStatus;
 import com.oosd.childstore.catalog.ToyCatalogRepository;
 import com.oosd.childstore.catalog.ToyProduct;
 import com.oosd.childstore.exception.InvalidCartQuantityException;
+import com.oosd.childstore.exception.InsufficientStockException;
 import com.oosd.childstore.exception.ProductDiscontinuedException;
 import com.oosd.childstore.exception.ProductNotFoundException;
 import com.oosd.childstore.exception.PaymentSimulationException;
@@ -135,7 +136,12 @@ public class SalesCheckoutFacade {
     /**
      * Hoàn tất checkout nguyên tử: khóa tồn, tạo đơn, thanh toán và trừ tồn.
      */
-    @Transactional
+    @Transactional(noRollbackFor = {
+            PaymentSimulationException.class,
+            InsufficientStockException.class,
+            ProductDiscontinuedException.class,
+            InvalidCartQuantityException.class
+    })
     public Order checkout(Map<String, Integer> cart,
                           CheckoutRequest request,
                           String username) {
