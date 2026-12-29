@@ -236,4 +236,38 @@ public class InventoryService {
         }
         return stockImportRepository.findAllByOrderByImportedAtDesc();
     }
+
+    /**
+     * Lấy cảnh báo tồn kho sắp hết hoặc hết hàng.
+     *
+     * @return danh sách cảnh báo, hết hàng xếp trước
+     */
+    @Transactional(readOnly = true)
+    public List<LowStockAlert> getLowStockAlerts() {
+        List<LowStockAlert> alerts = new ArrayList<>();
+        for (UniqueInventoryItem item : inventoryRepository.findAll()) {
+            if (!(item.getProduct() instanceof ToyProduct product)
+                    || product.getStatus() != ProductStatus.ACTIVE) {
+                continue;
+            }
+            int quantity = getQuantity(item);
+            if (quantity <= product.getLowStockThreshold()) {
+                AlertSeverity severity = quantity <= 0
+                        ? AlertSeverity.OUT_OF_STOCK
+                        : AlertSeverity.LOW_STOCK;
+                alerts.add(new LowStockAlert(
+                        product.getId(),
+                        product.getSku(),
+                        product.getName(),
+                        product.getCategory(),
+                        quantity,
+                        product.getLowStockThreshold(),
+                        severity));
+            }
+        }
+        alerts.sort(Comparator
+                .comparing(LowStockAlert::severity)
+                .thenComparing(LowStockAlert::sku));
+        return alerts;
+    }
 }
