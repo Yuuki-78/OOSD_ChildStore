@@ -31,6 +31,9 @@ public class SecurityConfig {
                         .accessDeniedPage("/error/403"))
                 .formLogin(form -> form
                         .loginPage("/login")
+                        .successHandler((request, response, authentication) ->
+                                response.sendRedirect("/catalog"))
+                        .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout
                         .logoutUrl("/logout")
