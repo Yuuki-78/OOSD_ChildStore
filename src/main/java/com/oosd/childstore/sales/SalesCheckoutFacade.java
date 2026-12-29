@@ -6,12 +6,25 @@ import com.oosd.childstore.catalog.ToyProduct;
 import com.oosd.childstore.exception.InvalidCartQuantityException;
 import com.oosd.childstore.exception.ProductDiscontinuedException;
 import com.oosd.childstore.exception.ProductNotFoundException;
+import com.oosd.childstore.exception.PaymentSimulationException;
+import com.oosd.childstore.inventory.InventoryService;
+import com.oosd.childstore.inventory.UniqueInventoryItemRepository;
+import com.oosd.childstore.sales.payment.CheckoutRequest;
+import com.oosd.childstore.sales.payment.PaymentResult;
+import com.oosd.childstore.sales.payment.SimulatedPaymentStrategy;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.salespointframework.catalog.Product;
+import org.salespointframework.inventory.UniqueInventoryItem;
+import org.salespointframework.order.Order;
+import org.salespointframework.order.OrderManagement;
+import org.salespointframework.quantity.Quantity;
+import org.salespointframework.useraccount.UserAccount;
+import org.salespointframework.useraccount.UserAccountManagement;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,9 +35,30 @@ import org.springframework.transaction.annotation.Transactional;
 public class SalesCheckoutFacade {
 
     private final ToyCatalogRepository catalogRepository;
+    private InventoryService inventoryService;
+    private UniqueInventoryItemRepository inventoryRepository;
+    private OrderManagement<Order> orderManagement;
+    private UserAccountManagement userAccountManagement;
+    private List<SimulatedPaymentStrategy> paymentStrategies = List.of();
 
     public SalesCheckoutFacade(ToyCatalogRepository catalogRepository) {
         this.catalogRepository = catalogRepository;
+    }
+
+    @Autowired
+    public SalesCheckoutFacade(
+            ToyCatalogRepository catalogRepository,
+            InventoryService inventoryService,
+            UniqueInventoryItemRepository inventoryRepository,
+            OrderManagement<Order> orderManagement,
+            UserAccountManagement userAccountManagement,
+            List<SimulatedPaymentStrategy> paymentStrategies) {
+        this.catalogRepository = catalogRepository;
+        this.inventoryService = inventoryService;
+        this.inventoryRepository = inventoryRepository;
+        this.orderManagement = orderManagement;
+        this.userAccountManagement = userAccountManagement;
+        this.paymentStrategies = paymentStrategies;
     }
 
     @Transactional(readOnly = true)
@@ -96,6 +130,88 @@ public class SalesCheckoutFacade {
             total = total.add(lineTotal);
         }
         return new CartSummaryView(List.copyOf(lines), total);
+    }
+
+    /**
+     * Hoàn tất checkout nguyên tử: khóa tồn, tạo đơn, thanh toán và trừ tồn.
+     */
+    @Transactional
+    public Order checkout(Map<String, Integer> cart,
+                          CheckoutRequest request,
+                          String username) {
+        if (cart == null || cart.isEmpty()) {
+            throw new InvalidCartQuantityException("Giỏ hàng đang trống.");
+        }
+        if (request == null) {
+            throw new InvalidCartQuantityException("Thiếu thông tin thanh toán.");
+        }
+        if (inventoryService == null || orderManagement == null
+                || userAccountManagement == null) {
+            throw new IllegalStateException("Dịch vụ thanh toán chưa được cấu hình đầy đủ.");
+        }
+
+        Map<Product.ProductIdentifier, Integer> requested = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> entry : cart.entrySet()) {
+            requested.put(
+                    Product.ProductIdentifier.of(entry.getKey()),
+                    entry.getValue());
+        }
+
+        List<UniqueInventoryItem> locked =
+                inventoryService.lockAndCheckStock(requested);
+        CartSummaryView summary = buildCartSummary(cart);
+        if (summary.lines().isEmpty()) {
+            throw new InvalidCartQuantityException("Giỏ hàng đang trống.");
+        }
+
+        UserAccount account = userAccountManagement.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Không tìm thấy tài khoản thanh toán."));
+        Order order = new Order(account);
+        for (CartLineView line : summary.lines()) {
+            ToyProduct product = catalogRepository.findById(line.productId())
+                    .orElseThrow(ProductNotFoundException::new);
+            order.addOrderLine(product, Quantity.of(line.quantity()));
+        }
+        order = orderManagement.save(order);
+
+        SimulatedPaymentStrategy strategy = paymentStrategies.stream()
+                .filter(item -> item.supports(request.paymentType()))
+                .findFirst()
+                .orElseThrow(() -> new PaymentSimulationException(
+                        "Không hỗ trợ phương thức thanh toán đã chọn."));
+        PaymentResult payment = strategy.process(summary.totalVnd(), request);
+
+        if (!payment.success()) {
+            orderManagement.cancelOrder(order, "PAYMENT_FAILED");
+            throw new PaymentSimulationException(
+                    payment.message() == null
+                            ? "Thanh toán mô phỏng thất bại."
+                            : payment.message());
+        }
+
+        order.setPaymentMethod(payment.paymentMethod());
+        order = orderManagement.save(order);
+        if (!orderManagement.payOrder(order)) {
+            orderManagement.cancelOrder(order, "PAYMENT_FAILED");
+            throw new PaymentSimulationException(
+                    "Không thể ghi nhận thanh toán thành công.");
+        }
+
+        for (UniqueInventoryItem item : locked) {
+            int quantity = requested.get(item.getProduct().getId());
+            item.decreaseQuantity(Quantity.of(quantity));
+            inventoryRepository.save(item);
+        }
+
+        try {
+            orderManagement.completeOrder(order);
+        } catch (Exception exception) {
+            throw new IllegalStateException(
+                    "Không thể hoàn tất đơn hàng sau thanh toán.", exception);
+        }
+        cart.clear();
+        return order;
     }
 
     public void clearCart(Map<String, Integer> cart) {
