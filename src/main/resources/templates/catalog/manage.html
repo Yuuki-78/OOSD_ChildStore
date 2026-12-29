@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý sản phẩm - ChildStore</title>
+</head>
+<body>
+<main>
+    <h1>Quản lý sản phẩm</h1>
+    <p><a th:href="@{/products/new}">Thêm sản phẩm mới</a></p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Tên</th>
+            <th>Giá</th>
+            <th>Nhóm</th>
+            <th>Độ tuổi</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="product : ${products}">
+            <td th:text="${product.sku}"></td>
+            <td th:text="${product.name}"></td>
+            <td th:text="${product.priceVnd}"></td>
+            <td th:text="${product.category}"></td>
+            <td th:text="${product.ageRangeDisplay}"></td>
+            <td th:text="${product.status}"></td>
+            <td>
+                <a th:href="@{/products/{id}/edit(id=${product.id})}">Sửa</a>
+                <form th:if="${product.active}" th:action="@{/products/{id}/discontinue(id=${product.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit">Ngừng kinh doanh</button>
+                </form>
+                <form th:unless="${product.active}" th:action="@{/products/{id}/reactivate(id=${product.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit">Kích hoạt lại</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${formTitle}">Sản phẩm</title>
+</head>
+<body>
+<main>
+    <h1 th:text="${formTitle}"></h1>
+
+    <div th:if="${#fields.hasErrors('productForm.*')}">
+        <p>Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.</p>
+        <ul>
+            <li th:each="error : ${#fields.errors('productForm.*')}" th:text="${error}"></li>
+        </ul>
+    </div>
+
+    <form th:object="${productForm}"
+          th:action="${productId != null} ? @{/products/{id}(id=${productId})} : @{/products}"
+          method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <label for="sku">SKU</label>
+        <input id="sku" type="text" th:field="*{sku}" maxlength="30">
+
+        <label for="name">Tên sản phẩm</label>
+        <input id="name" type="text" th:field="*{name}" maxlength="150">
+
+        <label for="priceVnd">Giá bán (VND)</label>
+        <input id="priceVnd" type="number" min="1" th:field="*{priceVnd}">
+
+        <label for="category">Nhóm đồ chơi</label>
+        <select id="category" th:field="*{category}">
+            <option th:each="category : ${categories}"
+                    th:value="${category}"
+                    th:text="${category}">
+            </option>
+        </select>
+
+        <label for="brand">Thương hiệu</label>
+        <input id="brand" type="text" th:field="*{brand}" maxlength="80">
+
+        <label for="minAge">Độ tuổi tối thiểu</label>
+        <input id="minAge" type="number" min="0" th:field="*{minAge}">
+
+        <label for="maxAge">Độ tuổi tối đa (để trống nếu 12+)</label>
+        <input id="maxAge" type="number" min="0" th:field="*{maxAge}">
+
+        <label for="lowStockThreshold">Ngưỡng cảnh báo</label>
+        <input id="lowStockThreshold" type="number" min="0" th:field="*{lowStockThreshold}">
+
+        <label for="initialStock" th:if="${productId == null}">Tồn kho ban đầu</label>
+        <input id="initialStock" th:if="${productId == null}" type="number" min="0" th:field="*{initialStock}">
+
+        <label for="material">Chất liệu</label>
+        <input id="material" type="text" th:field="*{material}" maxlength="100">
+
+        <label for="safetyWarning">Cảnh báo an toàn</label>
+        <input id="safetyWarning" type="text" th:field="*{safetyWarning}" maxlength="255">
+
+        <label for="description">Mô tả</label>
+        <textarea id="description" th:field="*{description}" maxlength="1000"></textarea>
+
+        <button type="submit">Lưu</button>
+        <a th:href="@{/products}">Hủy</a>
+    </form>
+</main>
+</body>
+</html>

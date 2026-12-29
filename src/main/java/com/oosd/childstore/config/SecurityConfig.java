@@ -16,6 +16,10 @@ public class SecurityConfig {
         return http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/", "/error").permitAll()
+                        .requestMatchers("/products/**").hasRole("MANAGER")
+                        .requestMatchers("/inventory/**").hasAnyRole("MANAGER", "STAFF")
+                        .requestMatchers("/catalog/**", "/pos/**", "/orders/**")
+                        .hasAnyRole("MANAGER", "STAFF")
                         .anyRequest().authenticated())
                 .formLogin(Customizer.withDefaults())
                 .build();

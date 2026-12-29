@@ -2,6 +2,7 @@ package com.oosd.childstore.catalog;
 
 import com.oosd.childstore.exception.DuplicateSkuException;
 import com.oosd.childstore.exception.InvalidProductException;
+import com.oosd.childstore.exception.ProductNotFoundException;
 import com.oosd.childstore.inventory.UniqueInventoryItemRepository;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -76,7 +77,7 @@ public class ProductService {
         validate(form);
 
         ToyProduct product = catalogRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
+                .orElseThrow(ProductNotFoundException::new);
         String normalizedSku = normalizeSku(form.getSku());
 
         Optional<ToyProduct> existing = catalogRepository.findBySkuIgnoreCase(normalizedSku);
@@ -106,7 +107,7 @@ public class ProductService {
     @Transactional
     public ToyProduct discontinueProduct(org.salespointframework.catalog.Product.ProductIdentifier productId) {
         ToyProduct product = catalogRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
+                .orElseThrow(ProductNotFoundException::new);
         product.discontinue();
         return catalogRepository.save(product);
     }
@@ -121,7 +122,7 @@ public class ProductService {
     @Transactional
     public ToyProduct reactivateProduct(org.salespointframework.catalog.Product.ProductIdentifier productId) {
         ToyProduct product = catalogRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
+                .orElseThrow(ProductNotFoundException::new);
         product.reactivate();
         return catalogRepository.save(product);
     }
