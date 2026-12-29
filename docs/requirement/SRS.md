@@ -14,7 +14,7 @@
 | **Mã sản phẩm bàn giao** | `D01` — Báo cáo yêu cầu |
 | **Đề tài thực hiện** | **Đề tài số 16** — Quản lý cửa hàng đồ chơi trẻ em (*Đồ chơi lắp ráp, búp bê, trò chơi giáo dục*) |
 | **Đơn vị sử dụng / Khách hàng** | Chủ cửa hàng đồ chơi trẻ em **OOSD_ChildStore** |
-| **Nhóm phát triển** | Nhóm 03 sinh viên (Học phần Phát triển phần mềm hướng đối tượng) |
+| **Nhóm phát triển** | Nhóm 02 sinh viên — Nhi và Châu (Học phần Phát triển phần mềm hướng đối tượng) |
 | **Phiên bản** | `1.4` (Chuẩn hóa bảng 2 cột gọn sạch cho FR, EX, NFR, QR) |
 | **Ngày phát hành** | `23/12/2026` |
 | **Chuẩn biên soạn** | IEEE Std 830-1998; ISO/IEC/IEEE 29148:2018; ISO/IEC 25010 |
@@ -64,7 +64,7 @@ Tài liệu này mô tả đầy đủ, chính xác và có thể kiểm chứng
 
 Tài liệu đóng vai trò là **bản thống nhất chung** giữa:
 - **Chủ cửa hàng đồ chơi (Khách hàng):** Dùng để xác nhận phần mềm đáp ứng đúng thực tế bán hàng, quản lý kho và kiểm soát nhân sự tại cửa hàng trước khi xây dựng và khi nghiệm thu.
-- **Đội ngũ phát triển (03 sinh viên):** Dùng làm cơ sở đầu vào cho thiết kế hướng đối tượng (`D02`), xây dựng ứng dụng (`D03`), lập kịch bản kiểm thử (`D04`) và soạn hướng dẫn sử dụng (`D05`).
+- **Đội ngũ phát triển (02 sinh viên):** Dùng làm cơ sở đầu vào cho thiết kế hướng đối tượng (`D02`), xây dựng ứng dụng (`D03`), lập kịch bản kiểm thử (`D04`) và soạn hướng dẫn sử dụng (`D05`).
 - **Giảng viên đánh giá:** Dùng để đối chiếu mức độ bám sát đề bài học phần và tính nhất quán giữa yêu cầu, thiết kế và sản phẩm bàn giao.
 
 ### 1.2. Phạm vi sản phẩm

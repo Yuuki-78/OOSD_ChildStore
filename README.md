@@ -18,12 +18,12 @@
 
 ## 2. Thông tin nhóm thực hiện
 
-Phân công tham khảo gợi ý cho nhóm 03 sinh viên tại Mục 14 của đề bài (điền thông tin thực tế trước khi nộp bài):
+Phân công nhiệm vụ cho nhóm 02 sinh viên:
 
 | STT | Họ và tên | MSSV | Vai trò / Công việc chính |
 | :---: | :--- | :--- | :--- |
-| 1 | `<Họ và tên Sinh viên A>` | `<MSSV>` | Phân tích yêu cầu (`D01`), hồ sơ UML (`D02`), mô hình sản phẩm đồ chơi, quản lý danh mục, bộ lọc `EX-04` và kiểm thử liên quan. |
-| 2 | `<Họ và tên Sinh viên B>` | `<MSSV>` | Tồn kho, nhập hàng & lịch sử nhập kho, cảnh báo `EX-03`, giỏ hàng, đơn hàng và nghiệp vụ bán hàng / thanh toán mô phỏng. |
+| 1 | **Nhi** | `Chưa cung cấp` | Tồn kho, nhập hàng & lịch sử nhập kho, cảnh báo `EX-03`, quản lý danh mục, bộ lọc `EX-04` và kiểm thử liên quan. |
+| 2 | **Châu** | `Chưa cung cấp` | Tài khoản & phân quyền, giao diện, giỏ hàng, đơn hàng, thanh toán mô phỏng, kiểm thử tích hợp và báo cáo. |
 
 
 ## 3. Bối cảnh và mục tiêu hệ thống

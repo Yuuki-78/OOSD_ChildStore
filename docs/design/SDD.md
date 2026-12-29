@@ -29,7 +29,7 @@ Tài liệu **Software Design Document (SDD)** chuyển hóa toàn bộ yêu c�
 - Đặc tả tường minh **Interface – Hook – Slot** xuyên suốt cả tầng Backend (OOP / Spring Boot / Salespoint) lẫn tầng Frontend (Thymeleaf + Spring Security Extras + Bootstrap 5).
 - Hợp đồng tuyến HTTP MVC, bảo mật, xử lý lỗi, ghi log và các quyết định kiến trúc (`ADR-01`..`ADR-08`).
 
-**Đối tượng sử dụng:** Nhóm phát triển (`<Sinh viên A>`, `<Sinh viên B>`, `<Sinh viên C>`), thành viên kiểm thử/review chéo và giảng viên hướng dẫn/đánh giá học phần.
+**Đối tượng sử dụng:** Nhóm phát triển gồm **Nhi** và **Châu**, thành viên kiểm thử/review chéo và giảng viên hướng dẫn/đánh giá học phần.
 
 ### 1.2. Phạm vi (Scope)
 
@@ -81,7 +81,7 @@ Tài liệu **Software Design Document (SDD)** chuyển hóa toàn bộ yêu c�
 | :--- | :--- | :--- |
 | **SRS (`D01`)** | Đặc tả yêu cầu phần mềm chuẩn IEEE Std 830-1998, 13 Use Case & 03 sơ đồ phân tích | [SRS.md](../requirement/SRS.md) |
 | **Đề bài học phần** | Yêu cầu Mục 5–12, Mục 18 (15 câu hỏi bảo vệ) và Đề tài 16 (Mục 19) | [do_an_quan_ly_ban_hang_salespoint.md](../req_base/do_an_quan_ly_ban_hang_salespoint.md) |
-| **Khai báo dự án** | Thông tin nhóm 03 sinh viên, cấu trúc thư mục và liên kết toàn bộ sơ đồ | [README.md](../../README.md) |
+| **Khai báo dự án** | Thông tin nhóm 02 sinh viên, cấu trúc thư mục và liên kết toàn bộ sơ đồ | [README.md](../../README.md) |
 | **Bộ sơ đồ UML (`D02`)** | 08 sơ đồ PlantUML (`.puml`); ERD source theo mapping hiện tại | [usecase](../uml/usecase/usecase_diagram.png) · [subsystem](../uml/architechture/subsystem_diagram.png) · [erd source](../uml/erd/erd_diagram.puml) · [design_class](../uml/class/design_class_diagram.png) · [seq_sales](../uml/sequence/seq_sales_checkout.png) · [seq_import](../uml/sequence/seq_stock_import.png) · [state](../uml/state/order_state_diagram.png) |
 | **Tài liệu chuẩn** | Bruegge & Dutoit (*OOSE*, 3rd Ed.); [Salespoint Framework Reference](https://st.inf.tu-dresden.de/SalesPoint/salespoint-reference.html); ISO/IEC 25010 | — |
 
