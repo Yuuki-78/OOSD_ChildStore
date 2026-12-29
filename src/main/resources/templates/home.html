@@ -4,9 +4,32 @@
       th:replace="~{layout :: layout('Trang chủ', ~{::main})}">
 <body>
 <main>
-    <h1>OOSD ChildStore</h1>
-    <p>Hệ thống quản lý và bán hàng tại quầy cho cửa hàng đồ chơi trẻ em.</p>
-    <p><a th:href="@{/catalog}">Xem danh mục đồ chơi</a></p>
+    <section class="home-hero">
+        <div>
+            <div class="hero-badge">QUẢN LÝ CỬA HÀNG ĐỒ CHƠI</div>
+            <h1>OOSD ChildStore</h1>
+            <p>
+                Quản lý danh mục, tồn kho và bán hàng tại quầy trên cùng một nền tảng
+                trực quan, nhanh chóng và an toàn.
+            </p>
+            <div class="hero-actions">
+                <a class="button" th:href="@{/catalog}">Khám phá danh mục</a>
+                <a class="button button-secondary" th:href="@{/login}">Đăng nhập hệ thống</a>
+            </div>
+        </div>
+        <div class="hero-visual" aria-label="Các chức năng nổi bật">
+            <article class="feature-card">
+                <div class="feature-icon">T</div>
+                <strong>Quản lý tồn kho</strong>
+                <span>Theo dõi và nhập hàng</span>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon">P</div>
+                <strong>Bán hàng POS</strong>
+                <span>Giỏ hàng và thanh toán</span>
+            </article>
+        </div>
+    </section>
 </main>
 </body>
 </html>
