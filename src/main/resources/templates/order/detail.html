@@ -22,13 +22,13 @@
         <tr th:each="line : ${order.lines}">
             <td th:text="${line.productName}"></td>
             <td th:text="${line.quantity}"></td>
-            <td th:text="${fmt.formatVnd(line.unitPriceVnd)}"></td>
-            <td th:text="${fmt.formatVnd(line.lineTotalVnd)}"></td>
+            <td th:text="${@fmt.formatVnd(line.unitPriceVnd)}"></td>
+            <td th:text="${@fmt.formatVnd(line.lineTotalVnd)}"></td>
         </tr>
         </tbody>
     </table>
     <p><strong>Tổng tiền: </strong>
-        <strong th:text="${fmt.formatVnd(order.totalVnd)}"></strong>
+        <strong th:text="${@fmt.formatVnd(order.totalVnd)}"></strong>
     </p>
 </main>
 </body>
