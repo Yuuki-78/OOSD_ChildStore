@@ -3,6 +3,8 @@ package com.oosd.childstore.inventory;
 import com.oosd.childstore.catalog.ProductStatus;
 import com.oosd.childstore.catalog.ToyProduct;
 import com.oosd.childstore.exception.InsufficientStockException;
+import com.oosd.childstore.exception.InvalidImportQuantityException;
+import com.oosd.childstore.catalog.ToyCatalogRepository;
 import com.oosd.childstore.exception.ProductDiscontinuedException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -10,10 +12,14 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.salespointframework.catalog.Product;
 import org.salespointframework.inventory.UniqueInventoryItem;
+import org.salespointframework.quantity.Quantity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * Lớp nghiệp vụ tra cứu và khóa kiểm tra tồn kho.
@@ -22,9 +28,28 @@ import org.springframework.transaction.annotation.Transactional;
 public class InventoryService {
 
     private final UniqueInventoryItemRepository inventoryRepository;
+    private ToyCatalogRepository catalogRepository;
+    private StockImportRepository stockImportRepository;
 
     public InventoryService(UniqueInventoryItemRepository inventoryRepository) {
         this.inventoryRepository = inventoryRepository;
+    }
+
+    /**
+     * Tạo dịch vụ với kho tồn kho, kho catalog và kho phiếu nhập.
+     *
+     * @param inventoryRepository kho tồn kho
+     * @param catalogRepository kho catalog
+     * @param stockImportRepository kho phiếu nhập
+     */
+    @Autowired
+    public InventoryService(
+            UniqueInventoryItemRepository inventoryRepository,
+            ToyCatalogRepository catalogRepository,
+            StockImportRepository stockImportRepository) {
+        this.inventoryRepository = inventoryRepository;
+        this.catalogRepository = catalogRepository;
+        this.stockImportRepository = stockImportRepository;
     }
 
     /**
@@ -147,5 +172,68 @@ public class InventoryService {
             return StockStatus.LOW_STOCK;
         }
         return StockStatus.IN_STOCK;
+    }
+
+    /**
+     * Nhập thêm hàng và lưu phiếu nhập trong cùng một transaction.
+     *
+     * @param productId mã sản phẩm
+     * @param quantity số lượng nhập
+     * @param note ghi chú
+     * @param performedBy tài khoản thực hiện
+     * @return phiếu nhập đã tạo
+     */
+    @PreAuthorize("hasRole('MANAGER')")
+    @Transactional
+    public StockImportRecord importStock(
+            Product.ProductIdentifier productId,
+            int quantity,
+            String note,
+            String performedBy) {
+        if (quantity < 1) {
+            throw new InvalidImportQuantityException();
+        }
+        if (catalogRepository == null || stockImportRepository == null) {
+            throw new IllegalStateException(
+                    "Dịch vụ nhập kho chưa được cấu hình đầy đủ catalog và phiếu nhập");
+        }
+
+        ToyProduct product = catalogRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Không tìm thấy sản phẩm"));
+        UniqueInventoryItem item = inventoryRepository.findByProductIdentifier(productId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Không tìm thấy dòng tồn kho"));
+
+        item.increaseQuantity(Quantity.of(quantity));
+        inventoryRepository.save(item);
+
+        String importCode = "IMP-" + UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .substring(0, 16)
+                .toUpperCase();
+        StockImportRecord record = new StockImportRecord(
+                importCode,
+                product,
+                performedBy == null || performedBy.isBlank()
+                        ? "unknown"
+                        : performedBy,
+                quantity,
+                note);
+        return stockImportRepository.save(record);
+    }
+
+    /**
+     * Lấy lịch sử phiếu nhập mới nhất trước.
+     *
+     * @return danh sách phiếu nhập
+     */
+    @Transactional(readOnly = true)
+    public List<StockImportRecord> getImportHistory() {
+        if (stockImportRepository == null) {
+            return List.of();
+        }
+        return stockImportRepository.findAllByOrderByImportedAtDesc();
     }
 }
