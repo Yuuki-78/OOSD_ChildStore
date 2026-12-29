@@ -2,6 +2,7 @@ package com.oosd.childstore.catalog;
 
 import com.oosd.childstore.exception.DuplicateSkuException;
 import com.oosd.childstore.exception.InvalidProductException;
+import com.oosd.childstore.exception.InvalidAgeFilterException;
 import com.oosd.childstore.exception.ProductNotFoundException;
 import com.oosd.childstore.inventory.UniqueInventoryItemRepository;
 import java.math.BigDecimal;
@@ -135,6 +136,104 @@ public class ProductService {
     @Transactional(readOnly = true)
     public Streamable<ToyProduct> findAll() {
         return catalogRepository.findAll();
+    }
+
+    /**
+     * Tìm kiếm và lọc sản phẩm đang kinh doanh theo điều kiện kết hợp AND.
+     *
+     * @param filter bộ tiêu chí lọc
+     * @return danh sách sản phẩm phù hợp
+     */
+    @Transactional(readOnly = true)
+    public java.util.List<ToyProduct> searchActiveProducts(ToyFilter filter) {
+        ToyFilter criteria = filter == null ? new ToyFilter() : filter;
+        validateAgeFilter(criteria);
+
+        java.util.List<ToyProduct> result = new java.util.ArrayList<>();
+        for (ToyProduct product : catalogRepository.findByStatus(ProductStatus.ACTIVE)) {
+            if (!matchesKeyword(product, criteria.getKeyword())) {
+                continue;
+            }
+            if (criteria.getCategory() != null && product.getCategory() != criteria.getCategory()) {
+                continue;
+            }
+            if (criteria.getBrand() != null
+                    && !criteria.getBrand().trim().isEmpty()
+                    && !product.getBrand().equalsIgnoreCase(criteria.getBrand().trim())) {
+                continue;
+            }
+            if (criteria.getTargetAge() != null
+                    && !product.isSuitableForAge(criteria.getTargetAge())) {
+                continue;
+            }
+            if (!matchesAgeRange(product, criteria.getFilterMinAge(), criteria.getFilterMaxAge())) {
+                continue;
+            }
+            result.add(product);
+        }
+        return result;
+    }
+
+    /**
+     * Chuyển thực thể sản phẩm sang dữ liệu xem danh mục.
+     *
+     * @param product sản phẩm
+     * @return dữ liệu xem danh mục
+     */
+    public CatalogProductView toCatalogView(ToyProduct product) {
+        return new CatalogProductView(
+                product.getId(),
+                product.getSku(),
+                product.getName(),
+                product.getPriceVnd(),
+                product.getCategory(),
+                product.getBrand(),
+                product.getMinAge(),
+                product.getMaxAge(),
+                product.getAgeRangeDisplay(),
+                product.getMaterial(),
+                product.getDescription());
+    }
+
+    private void validateAgeFilter(ToyFilter filter) {
+        if (filter.getTargetAge() != null && filter.getTargetAge() < 0) {
+            throw new InvalidAgeFilterException("Độ tuổi mục tiêu không được âm");
+        }
+        if (filter.getFilterMinAge() != null && filter.getFilterMinAge() < 0) {
+            throw new InvalidAgeFilterException("Độ tuổi tối thiểu lọc không được âm");
+        }
+        if (filter.getFilterMaxAge() != null && filter.getFilterMaxAge() < 0) {
+            throw new InvalidAgeFilterException("Độ tuổi tối đa lọc không được âm");
+        }
+        if (filter.getFilterMinAge() != null
+                && filter.getFilterMaxAge() != null
+                && filter.getFilterMinAge() > filter.getFilterMaxAge()) {
+            throw new InvalidAgeFilterException(
+                    "Độ tuổi tối thiểu lọc không được lớn hơn độ tuổi tối đa");
+        }
+    }
+
+    private boolean matchesKeyword(ToyProduct product, String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return true;
+        }
+        String normalized = keyword.trim().toLowerCase();
+        return product.getName().toLowerCase().contains(normalized)
+                || product.getSku().toLowerCase().contains(normalized);
+    }
+
+    private boolean matchesAgeRange(ToyProduct product, Integer minAge, Integer maxAge) {
+        if (minAge == null && maxAge == null) {
+            return true;
+        }
+
+        int productMin = product.getMinAge();
+        int productMax = product.getMaxAge() == null
+                ? Integer.MAX_VALUE
+                : product.getMaxAge();
+        int requestedMin = minAge == null ? 0 : minAge;
+        int requestedMax = maxAge == null ? Integer.MAX_VALUE : maxAge;
+        return productMin <= requestedMax && productMax >= requestedMin;
     }
 
     private void validate(ProductForm form) {
