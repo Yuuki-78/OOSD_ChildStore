@@ -174,6 +174,33 @@ class OrderQueryAndAuthorizationTest {
         assertEquals("order-x", detail.id());
     }
 
+    @Test
+    void detailDividesSalespointLineTotalToUnitPrice() {
+        org.salespointframework.useraccount.UserAccount.UserAccountIdentifier staff1Id =
+                org.salespointframework.useraccount.UserAccount.UserAccountIdentifier.of("staff1");
+        when(staff1.getId()).thenReturn(staff1Id);
+        when(order1.getUserAccountIdentifier()).thenReturn(staff1Id);
+        when(order1.getId()).thenReturn(Order.OrderIdentifier.of("order-1"));
+        when(order1.getDateCreated()).thenReturn(LocalDateTime.now());
+        when(order1.getOrderStatus()).thenReturn(OrderStatus.COMPLETED);
+        when(order1.getTotal()).thenReturn(Money.of(new BigDecimal("700000"), "VND"));
+        when(order1.getPaymentMethod()).thenReturn(null);
+        when(orderLine.getProductName()).thenReturn("Bộ Lego Thành phố");
+        when(orderLine.getQuantity()).thenReturn(Quantity.of(2));
+        when(orderLine.getPrice()).thenReturn(Money.of(new BigDecimal("700000"), "VND"));
+        when(order1.getOrderLines()).thenReturn(Totalable.of(List.of(orderLine)));
+        when(orderManagement.get(Order.OrderIdentifier.of("order-1")))
+                .thenReturn(Optional.of(order1));
+
+        var detail = service.findOrderDetailForUser(
+                Order.OrderIdentifier.of("order-1"),
+                staff1,
+                staffAuth);
+
+        assertEquals("350000", detail.lines().get(0).unitPriceVnd().toPlainString());
+        assertEquals("700000", detail.lines().get(0).lineTotalVnd().toPlainString());
+    }
+
     private void prepareSummaryOrder(Order order,
                                      String id,
                                      org.salespointframework.useraccount.UserAccount.UserAccountIdentifier owner) {

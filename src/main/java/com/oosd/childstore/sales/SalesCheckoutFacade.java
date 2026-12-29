@@ -173,6 +173,10 @@ public class SalesCheckoutFacade {
                     .orElseThrow(ProductNotFoundException::new);
             order.addOrderLine(product, Quantity.of(line.quantity()));
         }
+        // Salespoint cộng charge lines với 0 EUR mặc định; charge line 0 VND giữ getTotal() cùng đơn vị tiền tệ.
+        order.addChargeLine(
+                org.javamoney.moneta.Money.of(BigDecimal.ZERO, "VND"),
+                "Điều chỉnh tổng tiền");
         order = orderManagement.save(order);
 
         SimulatedPaymentStrategy strategy = paymentStrategies.stream()

@@ -123,13 +123,19 @@ public class OrderQueryService {
     }
 
     private OrderLineView toLine(OrderLine line) {
-        BigDecimal unitPrice = toBigDecimal(line.getPrice());
         int quantity = line.getQuantity().getAmount().intValue();
+        BigDecimal lineTotal = toBigDecimal(line.getPrice());
+        BigDecimal unitPrice = quantity > 0
+                ? lineTotal.divide(
+                        BigDecimal.valueOf(quantity),
+                        0,
+                        java.math.RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
         return new OrderLineView(
                 line.getProductName(),
                 quantity,
                 unitPrice,
-                unitPrice.multiply(BigDecimal.valueOf(quantity)));
+                lineTotal);
     }
 
     private BigDecimal toBigDecimal(javax.money.MonetaryAmount amount) {
