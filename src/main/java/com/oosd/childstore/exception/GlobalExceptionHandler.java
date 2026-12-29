@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -53,13 +54,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             BusinessRuleException.class,
             MethodArgumentNotValidException.class,
-            BindException.class
+            BindException.class,
+            MethodArgumentTypeMismatchException.class
     })
     public ModelAndView handleBadRequest(Exception exception,
                                          HttpServletRequest request) {
         String message = exception.getMessage();
         if (exception instanceof BusinessRuleException) {
             message = exception.getMessage();
+        } else if (exception instanceof MethodArgumentTypeMismatchException mismatch
+                && "quantity".equals(mismatch.getName())) {
+            message = "Số lượng phải là số nguyên dương.";
         } else {
             message = "Dữ liệu gửi lên không hợp lệ.";
         }

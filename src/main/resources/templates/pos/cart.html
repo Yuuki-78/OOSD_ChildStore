@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Giỏ hàng', ~{::main})}">
+<body>
+<main>
+    <h1>Giỏ hàng</h1>
+    <p th:if="${#lists.isEmpty(cart.lines)}">Giỏ hàng đang trống.</p>
+
+    <section th:unless="${#lists.isEmpty(cart.lines)}">
+        <article th:each="line : ${cart.lines}">
+            <h2 th:text="${line.name}"></h2>
+            <p th:text="${line.sku}"></p>
+            <p th:text="${fmt.formatVnd(line.unitPriceVnd)}"></p>
+            <form th:action="@{/pos/cart/items/{id}/quantity(id=${line.productId})}"
+                  method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <label th:for="${'quantity-' + line.productId}">Số lượng</label>
+                <input th:id="${'quantity-' + line.productId}"
+                       type="number"
+                       name="quantity"
+                       th:value="${line.quantity}"
+                       min="1"
+                       required="required" />
+                <button type="submit">Cập nhật</button>
+            </form>
+            <form th:action="@{/pos/cart/items/{id}/remove(id=${line.productId})}"
+                  method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <button type="submit">Xóa</button>
+            </form>
+            <p th:text="${fmt.formatVnd(line.lineTotalVnd)}"></p>
+        </article>
+        <p><strong>Tổng tiền: </strong>
+            <strong th:text="${fmt.formatVnd(cart.totalVnd)}"></strong>
+        </p>
+    </section>
+</main>
+</body>
+</html>
