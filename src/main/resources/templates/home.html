@@ -1,16 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>OOSD ChildStore</title>
-</head>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Trang chủ', ~{::main})}">
 <body>
 <main>
     <h1>OOSD ChildStore</h1>
-    <p>Project Maven với Salespoint Framework đã khởi chạy.</p>
-    <p><a th:href="@{/products}">Quản lý sản phẩm</a></p>
-    <p><a th:href="@{/inventory}">Xem tồn kho</a></p>
+    <p>Hệ thống quản lý và bán hàng tại quầy cho cửa hàng đồ chơi trẻ em.</p>
+    <p><a th:href="@{/catalog}">Xem danh mục đồ chơi</a></p>
 </main>
 </body>
 </html>

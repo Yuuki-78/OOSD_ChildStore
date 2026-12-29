@@ -1,0 +1,81 @@
+:root {
+    color-scheme: light;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f2937;
+    background: #f8fafc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.site-header {
+    border-bottom: 1px solid #dbe3ec;
+    background: #ffffff;
+}
+
+.navbar {
+    min-height: 64px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.brand {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.nav-links,
+.account-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-links {
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.nav-links a,
+.account-actions a {
+    color: #334155;
+    text-decoration: none;
+}
+
+.account-actions form {
+    display: inline;
+}
+
+button,
+.button {
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #ffffff;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1200px;
+    min-height: calc(100vh - 130px);
+    margin: 0 auto;
+    padding: 24px 20px;
+}
+
+.site-footer {
+    border-top: 1px solid #dbe3ec;
+    text-align: center;
+    color: #64748b;
+}
