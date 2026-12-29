@@ -103,4 +103,60 @@ class StockImportAndSeedTest {
         verify(inventoryRepository, times(18))
                 .save(any(UniqueInventoryItem.class));
     }
+
+    @Test
+    void shouldCreateMissingInventoryForAnExistingProduct() {
+        ToyProduct existingProduct = new ToyProduct(
+                "ASM-001",
+                "Bộ Lego Thành phố",
+                new BigDecimal("350000"),
+                ToyCategory.ASSEMBLY,
+                "LEGO",
+                6,
+                12,
+                5);
+        when(catalogRepository.findBySkuIgnoreCase(any()))
+                .thenAnswer(invocation -> "ASM-001".equals(invocation.getArgument(0))
+                        ? Optional.of(existingProduct)
+                        : Optional.empty());
+        when(catalogRepository.save(any(ToyProduct.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(inventoryRepository.findByProductIdentifier(existingProduct.getId()))
+                .thenReturn(Optional.empty());
+
+        new CatalogInventoryDataInitializer(catalogRepository, inventoryRepository)
+                .initialize();
+
+        verify(catalogRepository, times(17)).save(any(ToyProduct.class));
+        verify(inventoryRepository, times(18)).save(any(UniqueInventoryItem.class));
+    }
+
+    @Test
+    void shouldNotResetInventoryForAnExistingProduct() {
+        ToyProduct existingProduct = new ToyProduct(
+                "ASM-001",
+                "Bộ Lego Thành phố",
+                new BigDecimal("350000"),
+                ToyCategory.ASSEMBLY,
+                "LEGO",
+                6,
+                12,
+                5);
+        UniqueInventoryItem existingInventory =
+                new UniqueInventoryItem(existingProduct, Quantity.of(7));
+        when(catalogRepository.findBySkuIgnoreCase(any()))
+                .thenAnswer(invocation -> "ASM-001".equals(invocation.getArgument(0))
+                        ? Optional.of(existingProduct)
+                        : Optional.empty());
+        when(catalogRepository.save(any(ToyProduct.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(inventoryRepository.findByProductIdentifier(existingProduct.getId()))
+                .thenReturn(Optional.of(existingInventory));
+
+        new CatalogInventoryDataInitializer(catalogRepository, inventoryRepository)
+                .initialize();
+
+        verify(catalogRepository, times(17)).save(any(ToyProduct.class));
+        verify(inventoryRepository, times(17)).save(any(UniqueInventoryItem.class));
+    }
 }

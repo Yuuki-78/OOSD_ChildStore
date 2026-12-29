@@ -1,11 +1,15 @@
 package com.oosd.childstore.catalog;
 
 import com.oosd.childstore.config.SecurityConfig;
+import com.oosd.childstore.inventory.GlobalViewModelAdvice;
+import com.oosd.childstore.inventory.InventoryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -19,8 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Kiểm thử MVC và phân quyền quản trị sản phẩm.
  */
 @WebMvcTest(ProductController.class)
-@Import(SecurityConfig.class)
 @AutoConfigureMockMvc
+@ContextConfiguration(classes = ProductAdminControllerTest.MvcTestConfiguration.class)
 class ProductAdminControllerTest {
 
     @Autowired
@@ -31,6 +35,9 @@ class ProductAdminControllerTest {
 
     @MockitoBean
     private ToyCatalogRepository catalogRepository;
+
+    @MockitoBean
+    private InventoryService inventoryService;
 
     @Test
     void managerCanOpenProductManagementPage() throws Exception {
@@ -45,5 +52,13 @@ class ProductAdminControllerTest {
     void staffCannotOpenProductManagementPage() throws Exception {
         mockMvc.perform(get("/products").with(user("staff").roles("STAFF")))
                 .andExpect(status().isForbidden());
+    }
+
+    /**
+     * Cấu hình slice MVC tối giản, không nạp component scan toàn cục của Salespoint.
+     */
+    @Configuration(proxyBeanMethods = false)
+    @Import({ProductController.class, SecurityConfig.class, GlobalViewModelAdvice.class})
+    static class MvcTestConfiguration {
     }
 }

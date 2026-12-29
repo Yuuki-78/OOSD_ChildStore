@@ -5,6 +5,7 @@ import com.oosd.childstore.catalog.ToyCategory;
 import com.oosd.childstore.catalog.ToyProduct;
 import com.oosd.childstore.inventory.UniqueInventoryItemRepository;
 import java.math.BigDecimal;
+import java.util.Optional;
 import org.salespointframework.inventory.UniqueInventoryItem;
 import org.salespointframework.quantity.Quantity;
 import org.slf4j.Logger;
@@ -60,29 +61,41 @@ public class CatalogInventoryDataInitializer {
                 seed("EDU-006", "Bộ thí nghiệm từ tính", "Fisher", ToyCategory.EDUCATIONAL, 12, null, 5, 0)
         };
 
-        int created = 0;
+        int createdProducts = 0;
+        int createdInventoryItems = 0;
         for (SeedProduct seed : seeds) {
-            if (catalogRepository.findBySkuIgnoreCase(seed.sku()).isPresent()) {
-                continue;
+            Optional<ToyProduct> existingProduct =
+                    catalogRepository.findBySkuIgnoreCase(seed.sku());
+            ToyProduct product;
+            if (existingProduct.isPresent()) {
+                product = existingProduct.get();
+            } else {
+                product = new ToyProduct(
+                        seed.sku(),
+                        seed.name(),
+                        seed.price(),
+                        seed.category(),
+                        seed.brand(),
+                        seed.minAge(),
+                        seed.maxAge(),
+                        seed.threshold());
+                if (seed.sku().equals("DOL-006")) {
+                    product.discontinue();
+                }
+                product = catalogRepository.save(product);
+                createdProducts++;
             }
-            ToyProduct product = new ToyProduct(
-                    seed.sku(),
-                    seed.name(),
-                    seed.price(),
-                    seed.category(),
-                    seed.brand(),
-                    seed.minAge(),
-                    seed.maxAge(),
-                    seed.threshold());
-            if (seed.sku().equals("DOL-006")) {
-                product.discontinue();
+
+            if (inventoryRepository.findByProductIdentifier(product.getId()).isEmpty()) {
+                inventoryRepository.save(
+                        new UniqueInventoryItem(product, Quantity.of(seed.stock())));
+                createdInventoryItems++;
             }
-            ToyProduct saved = catalogRepository.save(product);
-            inventoryRepository.save(
-                    new UniqueInventoryItem(saved, Quantity.of(seed.stock())));
-            created++;
         }
-        LOG.info("Catalog seed completed; {} new products created", created);
+        LOG.info(
+                "Catalog seed completed; {} products and {} inventory items created",
+                createdProducts,
+                createdInventoryItems);
     }
 
     private SeedProduct seed(

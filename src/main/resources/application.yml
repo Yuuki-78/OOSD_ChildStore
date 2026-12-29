@@ -1,8 +1,10 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: oosd-childstore
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/childstore}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/childstore?currentSchema=childstore}
     username: ${DB_USERNAME:childstore}
     password: ${DB_PASSWORD:childstore}
   jpa:
