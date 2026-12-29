@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  * Báo lỗi khi tồn kho không đủ cho số lượng yêu cầu.
  */
 @ResponseStatus(HttpStatus.CONFLICT)
-public class InsufficientStockException extends RuntimeException {
+public class InsufficientStockException extends BusinessRuleException {
 
     public InsufficientStockException(String sku, int available, int requested) {
         super("Sản phẩm " + sku + " chỉ còn " + available
