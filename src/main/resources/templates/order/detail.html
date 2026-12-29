@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Chi tiết đơn hàng', ~{::main})}">
+<body>
+<main>
+    <h1 th:text="'Đơn hàng ' + ${order.id}"></h1>
+    <p th:text="'Trạng thái: ' + ${order.status}"></p>
+    <p th:if="${order.paymentReference}"
+       th:text="'Mã tham chiếu: ' + ${order.paymentReference}"></p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Số lượng</th>
+            <th>Đơn giá</th>
+            <th>Thành tiền</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="line : ${order.lines}">
+            <td th:text="${line.productName}"></td>
+            <td th:text="${line.quantity}"></td>
+            <td th:text="${fmt.formatVnd(line.unitPriceVnd)}"></td>
+            <td th:text="${fmt.formatVnd(line.lineTotalVnd)}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p><strong>Tổng tiền: </strong>
+        <strong th:text="${fmt.formatVnd(order.totalVnd)}"></strong>
+    </p>
+</main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Lịch sử đơn hàng', ~{::main})}">
+<body>
+<main>
+    <h1>Lịch sử đơn hàng</h1>
+    <p th:if="${orders.empty}">Chưa có đơn hàng.</p>
+    <table th:unless="${orders.empty}">
+        <thead>
+        <tr>
+            <th>Mã đơn</th>
+            <th>Thời gian</th>
+            <th>Trạng thái</th>
+            <th>Tổng tiền</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders.content}">
+            <td><a th:href="@{/orders/{id}(id=${order.id})}" th:text="${order.id}"></a></td>
+            <td th:text="${fmt.formatLocalDateTime(order.createdAt)}"></td>
+            <td th:text="${order.status}"></td>
+            <td th:text="${fmt.formatVnd(order.totalVnd)}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:if="${orders.totalPages > 1}">
+        <a th:if="${orders.hasPrevious()}"
+           th:href="@{/orders(page=${orders.number - 1})}">Trang trước</a>
+        <a th:if="${orders.hasNext()}"
+           th:href="@{/orders(page=${orders.number + 1})}">Trang sau</a>
+    </nav>
+</main>
+</body>
+</html>
