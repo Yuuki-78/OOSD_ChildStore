@@ -123,4 +123,17 @@ public class InventoryController {
         model.addAttribute("imports", inventoryService.getImportHistory());
         return "inventory/imports";
     }
+
+    /**
+     * Hiển thị cảnh báo tồn kho sắp hết hoặc hết hàng.
+     *
+     * @param model dữ liệu view
+     * @return tên template
+     */
+    @GetMapping("/alerts")
+    @PreAuthorize("hasRole('MANAGER')")
+    public String alerts(Model model) {
+        model.addAttribute("alerts", inventoryService.getLowStockAlerts());
+        return "inventory/alerts";
+    }
 }

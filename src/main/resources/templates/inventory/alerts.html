@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cảnh báo tồn kho - ChildStore</title>
+</head>
+<body>
+<main>
+    <h1>Cảnh báo sắp hết hàng</h1>
+
+    <section th:if="${#lists.isEmpty(alerts)}">
+        <p>Không có sản phẩm nào cần cảnh báo.</p>
+    </section>
+
+    <table th:unless="${#lists.isEmpty(alerts)}">
+        <thead>
+        <tr>
+            <th>Mức cảnh báo</th>
+            <th>SKU</th>
+            <th>Tên sản phẩm</th>
+            <th>Tồn kho</th>
+            <th>Ngưỡng</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="alert : ${alerts}">
+            <td th:text="${alert.severity}"></td>
+            <td th:text="${alert.sku}"></td>
+            <td th:text="${alert.productName}"></td>
+            <td th:text="${alert.quantity}"></td>
+            <td th:text="${alert.lowStockThreshold}"></td>
+            <td>
+                <a th:href="@{/inventory/import(productId=${alert.productId})}">
+                    Nhập thêm hàng
+                </a>
+                <a th:href="@{/products/{id}/edit(id=${alert.productId})}">
+                    Sửa ngưỡng
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
