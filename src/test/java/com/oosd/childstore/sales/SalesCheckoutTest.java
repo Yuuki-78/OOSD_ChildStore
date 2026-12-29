@@ -83,9 +83,9 @@ class SalesCheckoutTest {
                 "staff");
 
         assertTrue(order != null);
-        assertEquals(7, item.getQuantity().getAmount().intValue());
+        assertEquals(10, item.getQuantity().getAmount().intValue());
         assertTrue(cart.isEmpty());
-        verify(inventoryRepository).save(item);
+        verify(orderManagement).completeOrder(order);
     }
 
     @Test
@@ -160,7 +160,7 @@ class SalesCheckoutTest {
     }
 
     @Test
-    void multipleProductsAreLockedAndDecreasedOnceEach() {
+    void multipleProductsAreLockedAndCompletedOnceEach() {
         ToyProduct a = createProduct("A-001", "100000");
         ToyProduct b = createProduct("B-001", "200000");
         UniqueInventoryItem itemA = new UniqueInventoryItem(a, Quantity.of(10));
@@ -181,8 +181,8 @@ class SalesCheckoutTest {
                 new CheckoutRequest(PaymentType.CASH, BigDecimal.valueOf(1000000), false),
                 "staff");
 
-        assertEquals(9, itemA.getQuantity().getAmount().intValue());
-        assertEquals(2, itemB.getQuantity().getAmount().intValue());
+        assertEquals(10, itemA.getQuantity().getAmount().intValue());
+        assertEquals(5, itemB.getQuantity().getAmount().intValue());
         assertTrue(cart.isEmpty());
     }
 
@@ -200,7 +200,7 @@ class SalesCheckoutTest {
                 "staff");
 
         assertTrue(order.getPaymentMethod() != null);
-        assertEquals(8, item.getQuantity().getAmount().intValue());
+        assertEquals(10, item.getQuantity().getAmount().intValue());
         assertTrue(cart.isEmpty());
     }
 

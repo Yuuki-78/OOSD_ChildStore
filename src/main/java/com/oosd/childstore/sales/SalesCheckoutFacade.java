@@ -202,12 +202,6 @@ public class SalesCheckoutFacade {
                     "Không thể ghi nhận thanh toán thành công.");
         }
 
-        for (UniqueInventoryItem item : locked) {
-            int quantity = requested.get(item.getProduct().getId());
-            item.decreaseQuantity(Quantity.of(quantity));
-            inventoryRepository.save(item);
-        }
-
         try {
             orderManagement.completeOrder(order);
         } catch (Exception exception) {
