@@ -37,6 +37,7 @@ Lệnh:
 - [x] Payment failure giữ cart/stock.
 - [x] Retry payment không cần thêm lại cart.
 - [x] Retry thành công -> stock giảm đúng.
+- [x] BR-12: discontinue dùng soft delete, không gọi physical delete.
 
 Lệnh:
 

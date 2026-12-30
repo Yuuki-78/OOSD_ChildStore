@@ -35,7 +35,7 @@ Checklist tổng được tách theo parent Jira để tránh lẫn giữa 2 lan
 
 ## Kết quả đầy đủ
 
-- Tổng test của 10 test subtasks + 2 HTTP acceptance class: 97.
+- Tổng test của 10 test subtasks + 2 HTTP acceptance class + BR-12 soft delete: 101.
 - Failures: 0.
 - Errors: 0.
 - Skipped: 0.
