@@ -1,13 +1,11 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${formTitle}">Sản phẩm</title>
-</head>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(${formTitle}, ~{::main})}">
 <body>
 <main>
-    <h1 th:text="${formTitle}"></h1>
+    <div class="space-y-5 py-7 sm:py-9">
+    <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><a th:href="@{/products}" class="text-sm font-medium text-muted hover:underline">Quản lý sản phẩm</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky" th:text="${formTitle}"></span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]" th:text="${formTitle}"></h1></div>
 
     <div th:if="${#fields.hasErrors('productForm.*')}">
         <p>Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.</p>
@@ -16,55 +14,66 @@
         </ul>
     </div>
 
-    <form th:object="${productForm}"
+    <form class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] grid gap-5 p-5 sm:grid-cols-2 sm:p-7" th:object="${productForm}"
           th:action="${productId != null} ? @{/products/{id}(id=${productId})} : @{/products}"
           method="post">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
-        <label for="sku">SKU</label>
-        <input id="sku" type="text" th:field="*{sku}" maxlength="30">
+        <div class="grid content-start gap-4">
+        <h2 class="text-lg font-extrabold">Thông tin cơ bản</h2>
+        <label for="sku" class="grid min-w-0 gap-1.5 text-sm font-semibold">Mã SKU
+        <input id="sku" type="text" th:field="*{sku}" maxlength="30"
+               th:readonly="${productId != null}"
+               class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="name">Tên sản phẩm</label>
-        <input id="name" type="text" th:field="*{name}" maxlength="150">
+        <label for="name" class="grid min-w-0 gap-1.5 text-sm font-semibold">Tên sản phẩm
+        <input id="name" type="text" th:field="*{name}" maxlength="150" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="priceVnd">Giá bán (VND)</label>
-        <input id="priceVnd" type="number" min="1" th:field="*{priceVnd}">
+        <label for="priceVnd" class="grid min-w-0 gap-1.5 text-sm font-semibold">Giá bán (VND)
+        <input id="priceVnd" type="number" min="1" th:field="*{priceVnd}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="category">Nhóm đồ chơi</label>
-        <select id="category" th:field="*{category}">
+        <label for="category" class="grid min-w-0 gap-1.5 text-sm font-semibold">Nhóm đồ chơi
+        <select id="category" th:field="*{category}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm">
             <option th:each="category : ${categories}"
                     th:value="${category}"
                     th:text="${category}">
             </option>
-        </select>
+        </select></label>
 
-        <label for="brand">Thương hiệu</label>
-        <input id="brand" type="text" th:field="*{brand}" maxlength="80">
+        <label for="brand" class="grid min-w-0 gap-1.5 text-sm font-semibold">Thương hiệu
+        <input id="brand" type="text" th:field="*{brand}" maxlength="80" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="minAge">Độ tuổi tối thiểu</label>
-        <input id="minAge" type="number" min="0" th:field="*{minAge}">
+        <label for="minAge" class="grid min-w-0 gap-1.5 text-sm font-semibold">Tuổi tối thiểu
+        <input id="minAge" type="number" min="0" th:field="*{minAge}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="maxAge">Độ tuổi tối đa (để trống nếu 12+)</label>
-        <input id="maxAge" type="number" min="0" th:field="*{maxAge}">
+        <label for="maxAge" class="grid min-w-0 gap-1.5 text-sm font-semibold">Tuổi tối đa (để trống nếu không giới hạn)
+        <input id="maxAge" type="number" min="0" th:field="*{maxAge}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
+        </div>
 
-        <label for="lowStockThreshold">Ngưỡng cảnh báo</label>
-        <input id="lowStockThreshold" type="number" min="0" th:field="*{lowStockThreshold}">
+        <div class="grid content-start gap-4">
+        <h2 class="text-lg font-extrabold">Kho & an toàn</h2>
+        <label for="lowStockThreshold" class="grid min-w-0 gap-1.5 text-sm font-semibold">Ngưỡng cảnh báo
+        <input id="lowStockThreshold" type="number" min="0" th:field="*{lowStockThreshold}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="initialStock" th:if="${productId == null}">Tồn kho ban đầu</label>
-        <input id="initialStock" th:if="${productId == null}" type="number" min="0" th:field="*{initialStock}">
+        <label for="initialStock" th:if="${productId == null}" class="grid min-w-0 gap-1.5 text-sm font-semibold">Tồn kho ban đầu
+        <input id="initialStock" th:if="${productId == null}" type="number" min="0" th:field="*{initialStock}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="material">Chất liệu</label>
-        <input id="material" type="text" th:field="*{material}" maxlength="100">
+        <label for="material" class="grid min-w-0 gap-1.5 text-sm font-semibold">Chất liệu
+        <input id="material" type="text" th:field="*{material}" maxlength="100" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
 
-        <label for="safetyWarning">Cảnh báo an toàn</label>
-        <input id="safetyWarning" type="text" th:field="*{safetyWarning}" maxlength="255">
+        <label for="safetyWarning" class="grid min-w-0 gap-1.5 text-sm font-semibold">Cảnh báo an toàn
+        <textarea id="safetyWarning" rows="3" th:field="*{safetyWarning}" maxlength="255" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></textarea></label>
 
-        <label for="description">Mô tả</label>
-        <textarea id="description" th:field="*{description}" maxlength="1000"></textarea>
+        <label for="description" class="grid min-w-0 gap-1.5 text-sm font-semibold">Mô tả
+        <textarea id="description" rows="3" th:field="*{description}" maxlength="1000" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></textarea></label>
+        </div>
 
-        <button type="submit">Lưu</button>
-        <a th:href="@{/products}">Hủy</a>
+        <div class="flex gap-3 sm:col-span-2">
+        <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson" type="submit">Lưu sản phẩm</button>
+        <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#dfd9dc] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#fff3f4]" th:href="@{/products}">Hủy</a>
+        </div>
     </form>
+    </div>
 </main>
 </body>
 </html>

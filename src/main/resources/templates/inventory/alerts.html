@@ -1,20 +1,19 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cảnh báo tồn kho - ChildStore</title>
-</head>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Cảnh báo tồn kho', ~{::main})}">
 <body>
 <main>
-    <h1>Cảnh báo sắp hết hàng</h1>
+    <div class="space-y-5 py-7 sm:py-9">
+    <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Cảnh báo sắp hết hàng</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Cảnh báo sắp hết hàng</h1><p class="mt-1.5 text-sm text-muted" th:text="${#lists.size(alerts)} + ' sản phẩm cần kiểm tra'"></p></div>
 
     <section th:if="${#lists.isEmpty(alerts)}">
         <p>Không có sản phẩm nào cần cảnh báo.</p>
     </section>
 
-    <table th:unless="${#lists.isEmpty(alerts)}">
-        <thead>
+    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
+    <table class="w-full min-w-max text-left text-sm" th:unless="${#lists.isEmpty(alerts)}">
+        <thead class="bg-[#fff5f3]">
         <tr>
             <th>Mức cảnh báo</th>
             <th>SKU</th>
@@ -25,23 +24,24 @@
         </tr>
         </thead>
         <tbody>
-        <tr th:each="alert : ${alerts}">
+        <tr class="border-t border-[#f0ebed]" th:each="alert : ${alerts}">
             <td th:text="${alert.severity}"></td>
             <td th:text="${alert.sku}"></td>
             <td th:text="${alert.productName}"></td>
             <td th:text="${alert.quantity}"></td>
             <td th:text="${alert.lowStockThreshold}"></td>
             <td>
-                <a th:href="@{/inventory/import(productId=${alert.productId})}">
+                <a class="figma-link" th:href="@{/inventory/import(productId=${alert.productId})}">
                     Nhập thêm hàng
                 </a>
-                <a th:href="@{/products/{id}/edit(id=${alert.productId})}">
+                <a class="figma-link" th:href="@{/products/{id}/edit(id=${alert.productId})}">
                     Sửa ngưỡng
                 </a>
             </td>
         </tr>
         </tbody>
-    </table>
+    </table></div>
+    </div>
 </main>
 </body>
 </html>

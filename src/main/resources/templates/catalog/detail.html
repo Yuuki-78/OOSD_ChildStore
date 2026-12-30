@@ -1,34 +1,45 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${product.name}">Chi tiết đồ chơi</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(${product.name}, ~{::main})}">
 <body>
 <main>
-    <p><a th:href="@{/catalog}">Quay lại danh mục</a></p>
-    <h1 th:text="${product.name}"></h1>
-    <img class="detail-product-image"
+    <div class="space-y-5 py-7 sm:py-9">
+    <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><a th:href="@{/catalog}" class="text-sm font-medium text-muted hover:underline">Danh mục đồ chơi</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Chi tiết sản phẩm</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Chi tiết sản phẩm</h1></div>
+    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] grid items-start gap-6 p-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:p-7">
+    <img class="aspect-square w-full rounded-xl object-cover"
          th:src="@{/images/products/{sku}.jpg(sku=${product.sku})}"
          th:alt="${product.name}"
-         onerror="this.onerror=null;this.src='/images/products/placeholder.svg';">
-    <p>Mã SKU: <span th:text="${product.sku}"></span></p>
-    <p>Giá: <span th:text="${product.priceVnd}"></span> VND</p>
-    <p>Nhóm: <span th:text="${product.category}"></span></p>
-    <p>Thương hiệu: <span th:text="${product.brand}"></span></p>
-    <p>Độ tuổi: <span th:text="${product.ageRangeDisplay}"></span></p>
-    <p th:if="${product.material}">Chất liệu: <span th:text="${product.material}"></span></p>
-    <p th:if="${product.description}" th:text="${product.description}"></p>
-
-    <form th:action="@{/pos/cart/items}" method="post">
+         th:data-fallback="@{/images/products/{category}.svg(category=${#strings.toLowerCase(product.category)})}"
+         onerror="this.onerror=null;this.src=this.dataset.fallback;">
+    <div class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+        <span class="rounded-full bg-[#fff0da] px-3 py-1 text-sm font-bold text-[#7d3b14]" th:text="${product.category}"></span>
+        <span class="rounded-full bg-[#fff0da] px-3 py-1 text-sm font-bold text-[#7d3b14]" th:text="${product.brand}"></span>
+    </div>
+    <h2 class="text-2xl font-extrabold sm:text-3xl" th:text="${product.name}"></h2>
+    <p class="text-sm text-muted" th:text="'SKU: ' + ${product.sku}"></p>
+    <p class="rounded-xl bg-[#fff2dc] p-4 text-2xl font-extrabold text-lucky" th:text="${@fmt.formatVnd(product.priceVnd)}"></p>
+    <dl class="grid grid-cols-2 gap-4 text-sm">
+        <div><dt class="text-muted">Độ tuổi phù hợp</dt><dd class="font-bold" th:text="${product.ageRangeDisplay}"></dd></div>
+        <div><dt class="text-muted">Chất liệu</dt><dd class="font-bold" th:text="${product.material ?: 'Chưa cập nhật'}"></dd></div>
+    </dl>
+    <p class="rounded-xl bg-[#fff0dc] p-4 text-sm text-[#7a4215]" th:if="${product.safetyWarning}">
+        <strong>Cảnh báo an toàn:</strong> <span th:text="${product.safetyWarning}"></span>
+    </p>
+    <p class="text-sm leading-6" th:if="${product.description}" th:text="${product.description}"></p>
+    <form class="flex flex-wrap items-end gap-3" th:action="@{/pos/cart/items}" method="post">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <input type="hidden" name="productId" th:value="${product.id}">
-        <label for="quantity">Số lượng</label>
-        <input id="quantity" type="number" name="quantity" value="1" min="1">
-        <button type="submit">Thêm nhanh vào giỏ</button>
+        <label for="quantity" class="grid min-w-0 gap-1.5 text-sm font-semibold">Số lượng
+        <input id="quantity" type="number" name="quantity" value="1" min="1"
+               class="min-h-11 w-24 rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
+        <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson" type="submit">🛒 Thêm vào giỏ</button>
+        <a th:href="@{/catalog}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-lucky hover:underline">Quay lại danh mục</a>
     </form>
+    </div>
+    </div>
+    </div>
 </main>
 </body>
 </html>

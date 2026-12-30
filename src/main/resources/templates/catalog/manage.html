@@ -1,19 +1,20 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Quản lý sản phẩm - ChildStore</title>
-</head>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Quản lý sản phẩm', ~{::main})}">
 <body>
 <main>
-    <h1>Quản lý sản phẩm</h1>
-    <p><a th:href="@{/products/new}">Thêm sản phẩm mới</a></p>
+    <div class="space-y-5 py-7 sm:py-9">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Quản lý sản phẩm</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Quản lý sản phẩm</h1></div>
+        <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson" th:href="@{/products/new}">Thêm sản phẩm mới</a>
+    </div>
 
-    <table>
-        <thead>
+    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
+    <table class="w-full min-w-max text-left text-sm">
+        <thead class="bg-[#fff5f3]">
         <tr>
-            <th>SKU</th>
+            <th class="px-4 py-4 font-bold">SKU</th>
             <th>Tên</th>
             <th>Giá</th>
             <th>Nhóm</th>
@@ -23,7 +24,7 @@
         </tr>
         </thead>
         <tbody>
-        <tr th:each="product : ${products}">
+        <tr class="border-t border-[#f0ebed]" th:each="product : ${products}">
             <td th:text="${product.sku}"></td>
             <td th:text="${product.name}"></td>
             <td th:text="${product.priceVnd}"></td>
@@ -31,19 +32,22 @@
             <td th:text="${product.ageRangeDisplay}"></td>
             <td th:text="${product.status}"></td>
             <td>
-                <a th:href="@{/products/{id}/edit(id=${product.id})}">Sửa</a>
+                <div class="flex gap-3">
+                <a class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-lucky hover:underline" th:href="@{/products/{id}/edit(id=${product.id})}">Sửa</a>
                 <form th:if="${product.active}" th:action="@{/products/{id}/discontinue(id=${product.id})}" method="post">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                    <button type="submit">Ngừng kinh doanh</button>
+                    <button class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-lucky hover:underline" type="submit">Ngừng kinh doanh</button>
                 </form>
                 <form th:unless="${product.active}" th:action="@{/products/{id}/reactivate(id=${product.id})}" method="post">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                    <button type="submit">Kích hoạt lại</button>
+                    <button class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-lucky hover:underline" type="submit">Kích hoạt lại</button>
                 </form>
+                </div>
             </td>
         </tr>
         </tbody>
-    </table>
+    </table></div>
+    </div>
 </main>
 </body>
 </html>
