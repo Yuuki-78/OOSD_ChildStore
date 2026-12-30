@@ -14,6 +14,7 @@ import org.salespointframework.inventory.UniqueInventoryItem;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -74,6 +75,28 @@ class ProductServiceTest {
         form.setInitialStock(-1);
 
         assertThrows(InvalidProductException.class, () -> productService.createProduct(form));
+    }
+
+    @Test
+    void discontinueUsesSoftDeleteAndNeverDeletesProduct() {
+        ToyProduct product = new ToyProduct(
+                "LEGO-01",
+                "Sản phẩm",
+                new BigDecimal("250000"),
+                ToyCategory.ASSEMBLY,
+                "LEGO",
+                6,
+                12,
+                5);
+        when(catalogRepository.findById(product.getId()))
+                .thenReturn(Optional.of(product));
+        when(catalogRepository.save(product)).thenReturn(product);
+
+        ToyProduct result = productService.discontinueProduct(product.getId());
+
+        org.junit.jupiter.api.Assertions.assertFalse(result.isActive());
+        verify(catalogRepository).save(product);
+        verify(catalogRepository, never()).delete(any(ToyProduct.class));
     }
 
     private ProductForm validForm() {
