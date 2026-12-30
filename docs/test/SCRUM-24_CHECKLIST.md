@@ -8,7 +8,7 @@ Mục tiêu: kiểm thử luồng nghiệp vụ liên phân hệ từ bán hàng
 
 | Jira | Test class | Trạng thái | Kết quả |
 |---|---|---|---|
-| SCRUM-70 | `SalesEndToEndIntegrationTest` | In Progress | PASS - 5 test |
+| SCRUM-70 | `SalesEndToEndIntegrationTest` | In Progress | PASS - 6 test |
 | SCRUM-71 | `BusinessInvariantIntegrationTest` | In Progress | PASS - 5 test |
 
 ## SCRUM-70 - SalesEndToEndIntegrationTest
@@ -20,6 +20,7 @@ Mục tiêu: kiểm thử luồng nghiệp vụ liên phân hệ từ bán hàng
 - [x] Alert bật khi tồn `4`, tắt sau nhập `10`.
 - [x] Card checkout thành công.
 - [x] Order detail hiển thị mã tham chiếu thẻ/chuyển khoản.
+- [x] Full 9-step: login/context, catalog/filter, detail, cart, checkout, order, alert, import, old order.
 
 Lệnh:
 
@@ -46,6 +47,6 @@ Lệnh:
 ## Kết quả thực tế
 
 - Ngày: 30/12/2026.
-- SCRUM-70: 5 tests, 0 failure, 0 error.
+- SCRUM-70: 6 tests, 0 failure, 0 error.
 - SCRUM-71: 5 tests, 0 failure, 0 error.
 - Maven: `BUILD SUCCESS`.

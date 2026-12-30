@@ -9,7 +9,7 @@ Mục tiêu: kiểm thử bảo mật, phân quyền 3 lớp, CSRF, BCrypt, cook
 | Jira | Test class | Trạng thái | Kết quả |
 |---|---|---|---|
 | SCRUM-72 | `SecurityAccessMatrixIntegrationTest` | In Progress | PASS - 28 test |
-| SCRUM-73 | `SecurityHardeningAndErrorSafetyTest` | In Progress | PASS - 3 test |
+| SCRUM-73 | `SecurityHardeningAndErrorSafetyTest` | In Progress | PASS - 4 test |
 
 ## SCRUM-72 - SecurityAccessMatrixIntegrationTest
 
@@ -34,6 +34,7 @@ Lệnh:
 - [x] 403 response không lộ Whitelabel/stack trace.
 - [x] Unknown route không lộ Whitelabel/stack trace.
 - [x] Error response dùng trang lỗi tiếng Việt.
+- [x] Seed account staff hash BCrypt, không bằng plain password, matches Staff@2026.
 
 Lệnh:
 
@@ -45,5 +46,5 @@ Lệnh:
 
 - Ngày: 30/12/2026.
 - SCRUM-72: 28 tests, 0 failure, 0 error.
-- SCRUM-73: 3 tests, 0 failure, 0 error.
+- SCRUM-73: 4 tests, 0 failure, 0 error.
 - Maven: `BUILD SUCCESS`.

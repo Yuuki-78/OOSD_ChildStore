@@ -9,6 +9,8 @@ Checklist tổng được tách theo parent Jira để tránh lẫn giữa 2 lan
 - Subtask:
   - `SCRUM-70` - `SalesEndToEndIntegrationTest`
   - `SCRUM-71` - `BusinessInvariantIntegrationTest`
+- `SCRUM-66` HTTP acceptance bổ sung: `PosCheckoutHttpIntegrationTest`
+- `SCRUM-69` HTTP acceptance bổ sung: `OrderQueryHttpIntegrationTest`
 - Checklist chi tiết: [SCRUM-24_CHECKLIST.md](SCRUM-24_CHECKLIST.md)
 
 ## Lane B - SCRUM-25 / US-06.2
@@ -30,3 +32,11 @@ Checklist tổng được tách theo parent Jira để tránh lẫn giữa 2 lan
   - `SCRUM-73` -> `SecurityHardeningAndErrorSafetyTest`
 - Commit riêng từng subtask.
 - Chỉ mark Done khi test class pass và acceptance criteria Jira đạt.
+
+## Kết quả đầy đủ
+
+- Tổng test của 10 test subtasks + 2 HTTP acceptance class: 97.
+- Failures: 0.
+- Errors: 0.
+- Skipped: 0.
+- Maven: `BUILD SUCCESS`.
