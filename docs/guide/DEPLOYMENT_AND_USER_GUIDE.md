@@ -167,6 +167,24 @@ Nếu cần chạy H2 cục bộ:
 .\mvnw.cmd -B -Ph2-test verify
 ```
 
+## 9.1. Chạy Selenium E2E
+
+Selenium 4 dùng Chrome thật, app random port và PostgreSQL native `childstore_it`.
+
+```powershell
+.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest"
+```
+
+Selenium Manager tự tìm/tải ChromeDriver phù hợp. Nếu máy offline, ChromeDriver tương thích phải có trong Selenium Manager cache hoặc PATH.
+
+Suite hiện có 3 test:
+
+- Login sai → thông báo chung, login staff đúng → logout.
+- Staff tìm `ASM-001`, thêm giỏ, checkout CASH và xem hóa đơn `COMPLETED`.
+- Manager tạo sản phẩm mới bằng UI và nhập thêm tồn kho.
+
+Selenium không thay thế concurrent/deadlock/p95/persistence test; các test đó vẫn chạy bằng JUnit trên PostgreSQL native.
+
 ## 10. Xử lý lỗi
 
 ### Không kết nối database

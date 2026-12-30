@@ -13,7 +13,7 @@
 | **Nhóm sản phẩm chính** | Đồ chơi lắp ráp, búp bê, trò chơi giáo dục |
 | **Đặc thù nghiệp vụ** | Độ tuổi phù hợp (ví dụ `6–12 tuổi`, `12+ tuổi`), thương hiệu, nhóm đồ chơi, cảnh báo an toàn |
 | **Chức năng mở rộng đã chọn (02/02)** | **EX-03** (Cảnh báo sản phẩm sắp hết hàng) & **EX-04** (Lọc sản phẩm theo thuộc tính đặc thù của đồ chơi) |
-| **Công nghệ chính** | Java 25, Spring Boot 4.1.1, Salespoint Framework 11.0.0, Maven, Spring MVC + Thymeleaf, PostgreSQL |
+| **Công nghệ chính** | Java 25, Spring Boot 4.1.1, Salespoint Framework 11.0.0, Maven, Spring MVC + Thymeleaf, PostgreSQL, Selenium 4 |
 | **Đơn vị tiền tệ** | Việt Nam Đồng (`VND`) |
 
 ## 2. Thông tin nhóm thực hiện
@@ -147,9 +147,42 @@ psql -h localhost -p 5432 -U childstore -d childstore -v ON_ERROR_STOP=1 -c "CRE
 .\mvnw.cmd spring-boot:run
 ```
 
-Mở `http://localhost:8080`; trang khởi đầu hiện công khai, các tuyến ứng dụng khác yêu cầu đăng nhập. Chạy kiểm thử bằng `.\mvnw.cmd test` (dùng H2, không cần PostgreSQL). Kết nối database đọc từ biến môi trường hoặc file `.env` cục bộ; `DB_URL` cần giữ `currentSchema=childstore`.
+Mở `http://localhost:8080`; trang khởi đầu hiện công khai, các tuyến ứng dụng khác yêu cầu đăng nhập. Kết nối database đọc từ biến môi trường hoặc file `.env` cục bộ; `DB_URL` cần giữ `currentSchema=childstore`.
 
 `CatalogInventoryDataInitializer` chỉ bổ sung sản phẩm/tồn kho mẫu còn thiếu, không đặt lại dữ liệu đã có. Đặt `CHILDSTORE_SEED_MANAGER_PASSWORD` trong `.env` để tạo tài khoản quản lý phát triển `manager` khi tài khoản chưa tồn tại. Xóa biến này sau khi khởi tạo nếu không muốn tạo lại; tài khoản đã lưu trong database vẫn tồn tại cho đến khi bị xóa riêng. Không commit `.env` hoặc mật khẩu thật.
+
+### 6.1. Chạy kiểm thử
+
+Profile Maven mặc định là PostgreSQL native `childstore_it`; database test phải tồn tại và user `childstore` phải có quyền owner/CONNECT/CREATE.
+
+```powershell
+.\mvnw.cmd -B verify
+```
+
+Lệnh này chạy toàn bộ unit/integration/Selenium và tạo `target/site/jacoco/index.html`. Full verify hiện tại: 130 tests, 0 failure, 0 error, 0 skipped.
+
+Nếu chỉ muốn H2 local:
+
+```powershell
+.\mvnw.cmd -B -Ph2-test verify
+```
+
+### 6.2. Chạy Selenium E2E
+
+Selenium 4 chạy Chrome thật trên random port, tạo account STAFF/MANAGER test riêng, và kiểm thử:
+
+- Login sai → thông báo chung.
+- Staff login/logout.
+- Staff tìm `ASM-001`, thêm giỏ, checkout CASH, xem hóa đơn `COMPLETED`.
+- Manager tạo sản phẩm mới bằng UI và nhập thêm tồn kho.
+
+```powershell
+.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest"
+```
+
+Yêu cầu Chrome/Chromium hiện đại. Selenium Manager tự tìm/tải ChromeDriver phù hợp; nếu môi trường offline, đặt ChromeDriver tương thích trong Selenium Manager cache hoặc PATH.
+
+Selenium kiểm thử UI/E2E. Concurrency/deadlock/p95/persistence vẫn dùng JUnit integration test trên PostgreSQL native.
 
 ## 7. Tài liệu tham khảo
 

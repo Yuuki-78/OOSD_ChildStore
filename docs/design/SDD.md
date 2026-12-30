@@ -147,7 +147,7 @@ Relational Database (PostgreSQL — cục bộ/container tùy chọn)
 | **Bảo mật** | Spring Security (tích hợp Salespoint) | BCrypt · CSRF · `@EnableMethodSecurity` | Xác thực, băm mật khẩu một chiều, chống CSRF, phân quyền URL + method. |
 | **Tiền tệ & Thời gian** | JavaMoney (`MonetaryAmount`) · `LocalDateTime`/`Instant` | **`VND`** (số nguyên đồng) · **`Asia/Ho_Chi_Minh` (`UTC+7`)** | Triệt tiêu sai số dấu phẩy động khi tính tiền; thống nhất hiển thị ngày giờ Việt Nam. |
 | **ORM & CSDL** | Spring Data JPA / Hibernate · **PostgreSQL** | `open-in-view: false` · PostgreSQL cục bộ/container tùy chọn | Lưu trữ bền vững toàn bộ sản phẩm, tồn kho, phiếu nhập, đơn hàng và tài khoản. |
-| **Kiểm thử** | JUnit 5 · Spring Boot Test · MockMvc | H2 in-memory *(chỉ cho test)* | Kiểm thử đơn vị, tích hợp, phân quyền và đồng thời (`NFR-07`, `QR-07`). |
+| **Kiểm thử** | JUnit 5 · Spring Boot Test · MockMvc · Selenium 4 | PostgreSQL 17 native `childstore_it` / H2 profile | Unit, integration, security, concurrency, p95/persistence và Chrome E2E (`NFR-07`, `QR-07`). |
 
 > **Ghi chú:** Phiên bản `1.0` **không** sử dụng Redis, Elasticsearch, Message Queue, SPA frontend riêng (React/Vue) hay REST/OpenAPI công khai.
 
@@ -204,7 +204,7 @@ Hệ thống chạy dưới dạng **01 tệp JAR thực thi** kết nối với
 | Profile Spring | Cơ sở dữ liệu | Mục đích | Lệnh chạy gợi ý |
 | :--- | :--- | :--- | :--- |
 | **`default`** *(chính)* | **PostgreSQL** (`${DB_URL:jdbc:postgresql://localhost:5432/childstore?currentSchema=childstore}`) | Chạy ứng dụng & trình diễn bằng PostgreSQL cài trực tiếp hoặc container tùy chọn | `.\mvnw.cmd spring-boot:run` |
-| **`test`** *(kiểm thử)* | H2 in-memory | Chạy bộ kiểm thử tự động độc lập, không ảnh hưởng dữ liệu thật | `.\mvnw.cmd test` |
+| **`test`** *(kiểm thử)* | PostgreSQL 17 native `childstore_it` mặc định / H2 `-Ph2-test` | Chạy verify toàn bộ; Selenium Chrome E2E dùng random port | `.\mvnw.cmd -B verify` |
 
 **Biến môi trường cấu hình (Slot cấu hình ngoài Git — `CON-04`):**
 

@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan
 
-Dự án là ứng dụng POS web cho cửa hàng đồ chơi trẻ em, sử dụng Java 25, Spring Boot 4.1.1, Salespoint Framework 11.0.0, Thymeleaf, PostgreSQL 17 và H2 cho test.
+Dự án là ứng dụng POS web cho cửa hàng đồ chơi trẻ em, sử dụng Java 25, Spring Boot 4.1.1, Salespoint Framework 11.0.0, Thymeleaf, PostgreSQL 17, H2 profile và Selenium 4 Chrome E2E.
 
 ## 2. Kiến trúc và trách nhiệm
 
@@ -30,7 +30,7 @@ Dự án là ứng dụng POS web cho cửa hàng đồ chơi trẻ em, sử d�
 | 12 | Mật khẩu lưu thế nào? | Salespoint `UserAccountManagement` tạo tài khoản qua `Password.UnencryptedPassword`; mật khẩu được framework băm BCrypt. |
 | 13 | CSRF có được bật không? | Spring Security CSRF mặc định bật; form POST dùng `_csrf`, logout nằm trong POST form. |
 | 14 | Lỗi hệ thống được che giấu thế nào? | `GlobalExceptionHandler` trả `error/500` và chỉ log server-side, không trả secret/stack trace cho client. |
-| 15 | Kiểm thử bao phủ những gì? | Có test unit/MVC/integration cho catalog, inventory, giỏ, payment, order, security và error safety. |
+| 15 | Kiểm thử bao phủ những gì? | Có unit/MVC/integration/concurrency/p95/persistence và Selenium Chrome E2E cho login, staff sales cycle, manager product/import. Full verify: 130 tests PASS. |
 
 ## 4. Hạn chế còn lại
 
