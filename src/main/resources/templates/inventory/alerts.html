@@ -4,43 +4,52 @@
       th:replace="~{layout :: layout('Cảnh báo tồn kho', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Cảnh báo sắp hết hàng</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Cảnh báo sắp hết hàng</h1><p class="mt-1.5 text-sm text-muted" th:text="${#lists.size(alerts)} + ' sản phẩm cần kiểm tra'"></p></div>
+    <div class="page-header">
+        <div>
+            <h1>Cảnh báo sắp hết hàng</h1>
+            <p class="page-subtitle" th:text="${#lists.size(alerts)} + ' sản phẩm cần kiểm tra'"></p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/inventory}">Xem tồn kho</a>
+        </div>
+    </div>
 
-    <section th:if="${#lists.isEmpty(alerts)}">
+    <section class="alert alert-success" th:if="${#lists.isEmpty(alerts)}">
         <p>Không có sản phẩm nào cần cảnh báo.</p>
     </section>
 
-    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
-    <table class="w-full min-w-max text-left text-sm" th:unless="${#lists.isEmpty(alerts)}">
-        <thead class="bg-[#fff5f3]">
-        <tr>
-            <th>Mức cảnh báo</th>
-            <th>SKU</th>
-            <th>Tên sản phẩm</th>
-            <th>Tồn kho</th>
-            <th>Ngưỡng</th>
-            <th>Thao tác</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr class="border-t border-[#f0ebed]" th:each="alert : ${alerts}">
-            <td th:text="${alert.severity}"></td>
-            <td th:text="${alert.sku}"></td>
-            <td th:text="${alert.productName}"></td>
-            <td th:text="${alert.quantity}"></td>
-            <td th:text="${alert.lowStockThreshold}"></td>
-            <td>
-                <a class="figma-link" th:href="@{/inventory/import(productId=${alert.productId})}">
-                    Nhập thêm hàng
-                </a>
-                <a class="figma-link" th:href="@{/products/{id}/edit(id=${alert.productId})}">
-                    Sửa ngưỡng
-                </a>
-            </td>
-        </tr>
-        </tbody>
-    </table></div>
+    <div class="table-wrap" th:unless="${#lists.isEmpty(alerts)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Mức cảnh báo</th>
+                <th>SKU</th>
+                <th>Tên sản phẩm</th>
+                <th>Tồn kho</th>
+                <th>Ngưỡng</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="alert : ${alerts}">
+                <td th:text="${alert.severity}"></td>
+                <td th:text="${alert.sku}"></td>
+                <td th:text="${alert.productName}"></td>
+                <td th:text="${alert.quantity}"></td>
+                <td th:text="${alert.lowStockThreshold}"></td>
+                <td>
+                    <div class="table-actions">
+                        <a class="btn btn-sm" th:href="@{/inventory/import(productId=${alert.productId})}">
+                            Nhập thêm hàng
+                        </a>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/products/{id}/edit(id=${alert.productId})}">
+                            Sửa ngưỡng
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 </main>
 </body>

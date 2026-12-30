@@ -4,42 +4,48 @@
       th:replace="~{layout :: layout('Chi tiết đơn hàng', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Hóa đơn bán hàng</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Hóa đơn bán hàng</h1></div>
-        <a th:href="@{/orders}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#dfd9dc] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#fff3f4]">Về lịch sử đơn hàng</a>
+    <div class="page-header">
+        <div>
+            <h1>Hóa đơn bán hàng</h1>
+            <p class="page-subtitle">Chi tiết sản phẩm và tổng thanh toán</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/orders}" class="btn btn-secondary">Về lịch sử đơn hàng</a>
+        </div>
     </div>
-    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] border-t-4 border-t-gold p-5 sm:p-7">
-        <h2 class="text-2xl font-extrabold text-crimson" th:text="${order.id}"></h2>
-        <p class="mt-2 text-sm text-muted" th:text="'Trạng thái: ' + ${order.status}"></p>
-        <p class="mt-2 font-bold text-[#14644f]" th:if="${order.paymentReference}" th:text="'Mã tham chiếu: ' + ${order.paymentReference}"></p>
-    </div>
-    <p th:text="'Trạng thái: ' + ${order.status}"></p>
-    <p th:if="${order.paymentReference}"
-       th:text="'Mã tham chiếu: ' + ${order.paymentReference}"></p>
 
-    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
-    <table class="w-full min-w-max text-left text-sm">
-        <thead class="bg-[#fff5f3]">
-        <tr>
-            <th>Sản phẩm</th>
-            <th>Số lượng</th>
-            <th>Đơn giá</th>
-            <th>Thành tiền</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr class="border-t border-[#f0ebed]" th:each="line : ${order.lines}">
-            <td th:text="${line.productName}"></td>
-            <td th:text="${line.quantity}"></td>
-            <td th:text="${@fmt.formatVnd(line.unitPriceVnd)}"></td>
-            <td th:text="${@fmt.formatVnd(line.lineTotalVnd)}"></td>
-        </tr>
-        </tbody>
-    </table></div>
-    <p class="text-right text-lg font-bold">Tổng tiền đơn
-        <strong class="ml-2 text-2xl text-lucky" th:text="${@fmt.formatVnd(order.totalVnd)}"></strong>
-    </p>
+    <div class="card order-summary-card">
+        <h2 th:text="${order.id}"></h2>
+        <p th:text="'Trạng thái: ' + ${order.status}"></p>
+        <p th:if="${order.paymentReference}"
+           th:text="'Mã tham chiếu: ' + ${order.paymentReference}"
+           style="color: var(--success-text); font-weight: 700;"></p>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Số lượng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="line : ${order.lines}">
+                <td th:text="${line.productName}"></td>
+                <td th:text="${line.quantity}"></td>
+                <td th:text="${@fmt.formatVnd(line.unitPriceVnd)}"></td>
+                <td th:text="${@fmt.formatVnd(line.lineTotalVnd)}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card order-total-bar">
+        <span>Tổng tiền đơn:</span>
+        <strong th:text="${@fmt.formatVnd(order.totalVnd)}"></strong>
     </div>
 </main>
 </body>

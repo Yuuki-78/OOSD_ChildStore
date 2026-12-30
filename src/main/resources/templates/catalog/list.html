@@ -4,91 +4,105 @@
       th:replace="~{layout :: layout('Danh mục đồ chơi', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Danh mục đồ chơi</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Danh mục đồ chơi</h1><p class="mt-1.5 text-sm text-muted">Tìm đồ chơi theo tên, mã SKU, thương hiệu hoặc độ tuổi.</p></div>
-
-    <p th:if="${filterError}" th:text="${filterError}" role="alert"></p>
-
-    <div class="flex items-center gap-3 rounded-2xl border border-[#f5e0b1] bg-[#fff2d9] px-4 py-3 font-bold text-[#7d3b14]">🎁 Gợi ý quà Tết cho bé</div>
-    <div class="grid items-start gap-5 md:grid-cols-[245px_minmax(0,1fr)] xl:grid-cols-[266px_minmax(0,1fr)]">
-    <form class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] grid content-start gap-4 p-4"
-          th:object="${filter}" th:action="@{/catalog}" method="get">
-        <h2 class="font-extrabold">Bộ lọc sản phẩm</h2>
-        <label for="keyword" class="grid min-w-0 gap-1.5 text-sm font-semibold">Tên hoặc mã SKU
-        <input id="keyword" type="search" th:field="*{keyword}" placeholder="VD: ASM-001"
-               class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
-
-        <label for="category" class="grid min-w-0 gap-1.5 text-sm font-semibold">Nhóm đồ chơi
-        <select id="category" th:field="*{category}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm">
-            <option value="">Tất cả</option>
-            <option th:each="category : ${categories}"
-                    th:value="${category}"
-                    th:text="${category}">
-            </option>
-        </select></label>
-
-        <label for="brand" class="grid min-w-0 gap-1.5 text-sm font-semibold">Thương hiệu
-        <select id="brand" th:field="*{brand}" class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm">
-            <option value="">Tất cả</option>
-            <option th:each="brandName : ${brands}"
-                    th:value="${brandName}"
-                    th:text="${brandName}">
-            </option>
-        </select></label>
-
-        <label for="targetAge" class="grid min-w-0 gap-1.5 text-sm font-semibold">Tuổi cụ thể
-        <input id="targetAge" type="number" min="0" th:field="*{targetAge}" placeholder="VD: 6"
-               class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
-
-        <div class="grid grid-cols-2 gap-2">
-        <label for="filterMinAge" class="grid min-w-0 gap-1.5 text-sm font-semibold">Từ tuổi
-        <input id="filterMinAge" type="number" min="0" th:field="*{filterMinAge}"
-               class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
-
-        <label for="filterMaxAge" class="grid min-w-0 gap-1.5 text-sm font-semibold">Đến tuổi
-        <input id="filterMaxAge" type="number" min="0" th:field="*{filterMaxAge}"
-               class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm"></label>
+    <div class="page-header">
+        <div>
+            <h1>Danh mục đồ chơi</h1>
+            <p class="page-subtitle">Tìm đồ chơi theo tên, mã SKU, thương hiệu hoặc độ tuổi phù hợp</p>
         </div>
+    </div>
 
-        <div class="figma-actions">
-        <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson" type="submit">⌕ Tìm kiếm</button>
-        <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#dfd9dc] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#fff3f4]" th:href="@{/catalog}">Xóa bộ lọc</a>
-        </div>
-    </form>
+    <p class="alert alert-error" th:if="${filterError}" th:text="${filterError}" role="alert"></p>
 
-    <section aria-label="Kết quả sản phẩm" th:if="${#lists.isEmpty(products)}">
-        <p class="rounded-2xl border border-[#ebe7e9] bg-white p-8 text-center text-muted">Không tìm thấy đồ chơi phù hợp với bộ lọc.</p>
-    </section>
+    <div class="tet-notice">Gợi ý quà Tết cho bé — Chọn lọc theo độ tuổi an toàn và nhóm sản phẩm</div>
 
-    <section aria-label="Kết quả sản phẩm" th:unless="${#lists.isEmpty(products)}">
-    <p class="mb-3 text-sm font-semibold text-muted" th:text="${#lists.size(products)} + ' sản phẩm'"></p>
-    <div class="grid gap-4 min-[535px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <article class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] flex flex-col p-3" th:each="product : ${products}">
-            <a th:href="@{/catalog/{id}(id=${product.id})}" class="product-image-link">
-                <img class="aspect-square w-full rounded-xl object-cover"
-                     th:src="@{/images/products/{sku}.jpg(sku=${product.sku})}"
-                     th:alt="${product.name}"
-                     th:data-fallback="@{/images/products/{category}.svg(category=${#strings.toLowerCase(product.category)})}"
-                     onerror="this.onerror=null;this.src=this.dataset.fallback;">
-            </a>
-            <div class="flex flex-1 flex-col gap-2 px-1 pt-3">
-            <div class="flex flex-wrap items-center justify-between gap-1"><span class="text-sm text-muted" th:text="${product.sku}"></span></div>
-            <h2 class="line-clamp-2 min-h-11 font-bold hover:text-lucky">
-                <a th:href="@{/catalog/{id}(id=${product.id})}" th:text="${product.name}"></a>
-            </h2>
-            <p class="text-sm text-muted" th:text="${product.ageRangeDisplay}"></p>
-            <strong class="mt-auto text-lg text-lucky" th:text="${@fmt.formatVnd(product.priceVnd)}"></strong>
-            <form class="mt-1 flex gap-2" th:action="@{/pos/cart/items}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                <input type="hidden" name="productId" th:value="${product.id}">
-                <input type="number" name="quantity" value="1" min="1" class="min-h-11 w-[62px] rounded-[10px] border border-[#ddd6da] bg-white px-2 text-sm">
-                <button class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-lucky px-2 py-2 text-sm font-bold text-white hover:bg-crimson" type="submit">🛒 Thêm vào giỏ</button>
-            </form>
+    <div class="catalog-layout">
+        <form class="card filter-panel form-stack" th:object="${filter}" th:action="@{/catalog}" method="get">
+            <h2>Bộ lọc sản phẩm</h2>
+
+            <div class="form-group">
+                <label for="keyword">Tên hoặc mã SKU</label>
+                <input id="keyword" type="search" th:field="*{keyword}" placeholder="VD: ASM-001" />
             </div>
-        </article>
-    </div>
-    </section>
-    </div>
+
+            <div class="form-group">
+                <label for="category">Nhóm đồ chơi</label>
+                <select id="category" th:field="*{category}">
+                    <option value="">Tất cả</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category}"
+                            th:text="${category}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="brand">Thương hiệu</label>
+                <select id="brand" th:field="*{brand}">
+                    <option value="">Tất cả</option>
+                    <option th:each="brandName : ${brands}"
+                            th:value="${brandName}"
+                            th:text="${brandName}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="targetAge">Tuổi cụ thể</label>
+                <input id="targetAge" type="number" min="0" th:field="*{targetAge}" placeholder="VD: 6" />
+            </div>
+
+            <div class="age-range-row">
+                <div class="form-group">
+                    <label for="filterMinAge">Từ tuổi</label>
+                    <input id="filterMinAge" type="number" min="0" th:field="*{filterMinAge}" />
+                </div>
+                <div class="form-group">
+                    <label for="filterMaxAge">Đến tuổi</label>
+                    <input id="filterMaxAge" type="number" min="0" th:field="*{filterMaxAge}" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" style="flex: 1;">Tìm kiếm</button>
+                <a class="btn btn-secondary" th:href="@{/catalog}">Xóa bộ lọc</a>
+            </div>
+        </form>
+
+        <div>
+            <section class="card" th:if="${#lists.isEmpty(products)}">
+                <p style="margin: 0; text-align: center; color: var(--text-muted);">
+                    Không tìm thấy đồ chơi phù hợp với bộ lọc.
+                </p>
+            </section>
+
+            <section aria-label="Kết quả sản phẩm" th:unless="${#lists.isEmpty(products)}">
+                <p class="catalog-count" th:text="${#lists.size(products)} + ' sản phẩm'"></p>
+                <div class="product-grid">
+                    <article class="product-card" th:each="product : ${products}">
+                        <a th:href="@{/catalog/{id}(id=${product.id})}" class="product-thumb">
+                            <img th:src="@{/images/products/{sku}.jpg(sku=${product.sku})}"
+                                 th:alt="${product.name}"
+                                 th:data-fallback="@{/images/products/{category}.svg(category=${#strings.toLowerCase(product.category)})}"
+                                 onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+                        </a>
+                        <div class="product-body">
+                            <span class="product-sku" th:text="${product.sku}"></span>
+                            <h2 class="product-title">
+                                <a th:href="@{/catalog/{id}(id=${product.id})}" th:text="${product.name}"></a>
+                            </h2>
+                            <p class="product-age" th:text="${product.ageRangeDisplay}"></p>
+                            <strong class="product-price" th:text="${@fmt.formatVnd(product.priceVnd)}"></strong>
+                            <form class="product-cart-form" th:action="@{/pos/cart/items}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                <input type="hidden" name="productId" th:value="${product.id}" />
+                                <input type="number" name="quantity" value="1" min="1" aria-label="Số lượng" />
+                                <button type="submit">Thêm vào giỏ</button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
     </div>
 </main>
 </body>

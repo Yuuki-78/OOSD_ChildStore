@@ -1,44 +1,43 @@
 <!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: layout('Tồn kho', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Tồn kho</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Tồn kho</h1><p class="mt-1.5 text-sm text-muted">Kiểm tra tồn kho trước khi chốt đơn tại quầy.</p></div>
-        <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson"
-           th:href="@{/inventory/import}" sec:authorize="hasRole('MANAGER')">⇩ Nhập thêm hàng</a>
+    <div class="page-header">
+        <div>
+            <h1>Tồn kho</h1>
+            <p class="page-subtitle">Kiểm tra số lượng tồn kho hiện tại trước khi chốt đơn tại quầy</p>
+        </div>
+        <div class="page-actions" sec:authorize="hasRole('MANAGER')">
+            <a class="btn" th:href="@{/inventory/import}">Nhập thêm hàng</a>
+        </div>
     </div>
 
-    <p sec:authorize="hasRole('MANAGER')">
-        <a class="figma-primary" th:href="@{/inventory/import}">Nhập thêm hàng</a>
-    </p>
-
-    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
-    <table class="w-full min-w-max text-left text-sm">
-        <thead class="bg-[#fff5f3]">
-        <tr>
-            <th>SKU</th>
-            <th>Tên sản phẩm</th>
-            <th>Nhóm</th>
-            <th>Tồn kho</th>
-            <th sec:authorize="hasRole('MANAGER')">Ngưỡng cảnh báo</th>
-            <th sec:authorize="hasRole('MANAGER')">Tình trạng</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr class="border-t border-[#f0ebed]" th:each="item : ${items}">
-            <td th:text="${item.sku}"></td>
-            <td th:text="${item.productName}"></td>
-            <td th:text="${item.category}"></td>
-            <td th:text="${item.quantity}"></td>
-            <td sec:authorize="hasRole('MANAGER')" th:text="${item.lowStockThreshold}"></td>
-            <td sec:authorize="hasRole('MANAGER')" th:text="${item.stockStatus}"></td>
-        </tr>
-        </tbody>
-    </table></div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Tên sản phẩm</th>
+                <th>Nhóm</th>
+                <th>Tồn kho</th>
+                <th sec:authorize="hasRole('MANAGER')">Ngưỡng cảnh báo</th>
+                <th sec:authorize="hasRole('MANAGER')">Tình trạng</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.sku}"></td>
+                <td th:text="${item.productName}"></td>
+                <td th:text="${item.category}"></td>
+                <td th:text="${item.quantity}"></td>
+                <td sec:authorize="hasRole('MANAGER')" th:text="${item.lowStockThreshold}"></td>
+                <td sec:authorize="hasRole('MANAGER')" th:text="${item.stockStatus}"></td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 </main>
 </body>

@@ -4,49 +4,53 @@
       th:replace="~{layout :: layout('Quản lý sản phẩm', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Quản lý sản phẩm</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Quản lý sản phẩm</h1></div>
-        <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson" th:href="@{/products/new}">Thêm sản phẩm mới</a>
+    <div class="page-header">
+        <div>
+            <h1>Quản lý sản phẩm</h1>
+            <p class="page-subtitle">Thêm mới, chỉnh sửa và quản lý trạng thái kinh doanh sản phẩm</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn" th:href="@{/products/new}">Thêm sản phẩm mới</a>
+        </div>
     </div>
 
-    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
-    <table class="w-full min-w-max text-left text-sm">
-        <thead class="bg-[#fff5f3]">
-        <tr>
-            <th class="px-4 py-4 font-bold">SKU</th>
-            <th>Tên</th>
-            <th>Giá</th>
-            <th>Nhóm</th>
-            <th>Độ tuổi</th>
-            <th>Trạng thái</th>
-            <th>Thao tác</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr class="border-t border-[#f0ebed]" th:each="product : ${products}">
-            <td th:text="${product.sku}"></td>
-            <td th:text="${product.name}"></td>
-            <td th:text="${product.priceVnd}"></td>
-            <td th:text="${product.category}"></td>
-            <td th:text="${product.ageRangeDisplay}"></td>
-            <td th:text="${product.status}"></td>
-            <td>
-                <div class="flex gap-3">
-                <a class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-lucky hover:underline" th:href="@{/products/{id}/edit(id=${product.id})}">Sửa</a>
-                <form th:if="${product.active}" th:action="@{/products/{id}/discontinue(id=${product.id})}" method="post">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                    <button class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-lucky hover:underline" type="submit">Ngừng kinh doanh</button>
-                </form>
-                <form th:unless="${product.active}" th:action="@{/products/{id}/reactivate(id=${product.id})}" method="post">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                    <button class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-lucky hover:underline" type="submit">Kích hoạt lại</button>
-                </form>
-                </div>
-            </td>
-        </tr>
-        </tbody>
-    </table></div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Tên</th>
+                <th>Giá</th>
+                <th>Nhóm</th>
+                <th>Độ tuổi</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="product : ${products}">
+                <td th:text="${product.sku}"></td>
+                <td th:text="${product.name}"></td>
+                <td th:text="${@fmt.formatVnd(product.priceVnd)}"></td>
+                <td th:text="${product.category}"></td>
+                <td th:text="${product.ageRangeDisplay}"></td>
+                <td th:text="${product.status}"></td>
+                <td>
+                    <div class="table-actions">
+                        <a class="btn btn-secondary btn-sm" th:href="@{/products/{id}/edit(id=${product.id})}">Sửa</a>
+                        <form th:if="${product.active}" th:action="@{/products/{id}/discontinue(id=${product.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button class="btn-outline btn-sm" type="submit">Ngừng kinh doanh</button>
+                        </form>
+                        <form th:unless="${product.active}" th:action="@{/products/{id}/reactivate(id=${product.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button class="btn-sm" type="submit">Kích hoạt lại</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 </main>
 </body>

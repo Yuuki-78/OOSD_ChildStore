@@ -192,6 +192,7 @@ public class ProductService {
                 product.getMaxAge(),
                 product.getAgeRangeDisplay(),
                 product.getMaterial(),
+                product.getSafetyWarning(),
                 product.getDescription());
     }
 

@@ -16,5 +16,6 @@ public record CatalogProductView(
         Integer maxAge,
         String ageRangeDisplay,
         String material,
+        String safetyWarning,
         String description) {
 }

@@ -4,40 +4,54 @@
       th:replace="~{layout :: layout('Đăng nhập', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Đăng nhập hệ thống</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Đăng nhập hệ thống</h1></div>
-    <p class="rounded-xl bg-[#ffe7e8] p-3 text-sm font-semibold text-crimson" th:if="${param.error}" role="alert">
+    <div class="page-header">
+        <div>
+            <h1>Đăng nhập hệ thống</h1>
+            <p class="page-subtitle">Sử dụng tài khoản nhân viên hoặc quản lý cửa hàng để tiếp tục</p>
+        </div>
+    </div>
+
+    <p class="alert alert-error" th:if="${param.error}" role="alert">
         Tên đăng nhập hoặc mật khẩu không đúng.
     </p>
-    <p class="rounded-xl bg-[#def4e9] p-3 text-sm font-semibold text-[#14644f]" th:if="${param.logout}" role="status">
+    <p class="alert alert-success" th:if="${param.logout}" role="status">
         Đăng xuất thành công.
     </p>
-    <div class="mx-auto grid max-w-4xl overflow-hidden rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] md:grid-cols-2">
-    <div class="relative isolate flex min-h-64 flex-col justify-end overflow-hidden bg-crimson p-6 text-white sm:min-h-[440px]">
-        <img th:src="@{/images/tet-childstore.png}" alt=""
-             class="absolute inset-0 -z-20 size-full object-cover object-[70%_center]"
-             onerror="this.onerror=null;this.hidden=true;">
-        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#741521] via-transparent"></div>
-        <div class="relative">
-            <p class="text-sm font-bold text-[#ffdf88]">XUÂN RỘN RÀNG</p>
-            <p class="mt-1 text-3xl font-extrabold">Chào mừng đến ChildStore!</p>
+
+    <div class="auth-split">
+        <div class="auth-visual">
+            <img th:src="@{/images/tet-childstore.png}"
+                 alt=""
+                 onerror="this.onerror=null;this.hidden=true;" />
+            <div class="auth-visual-overlay"></div>
+            <div class="auth-visual-text">
+                <span>Xuân rộn ràng</span>
+                <h2>Chào mừng đến OOSD ChildStore</h2>
+            </div>
         </div>
-    </div>
-    <form class="grid content-center gap-4 p-6 sm:p-8" th:action="@{/login}" method="post">
-        <div class="grid min-w-0 gap-1.5 text-sm font-semibold">
-            <label for="username">Tên đăng nhập</label>
-            <input id="username" name="username" type="text" autocomplete="username" required="required"
-                   class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm">
-        </div>
-        <div class="grid min-w-0 gap-1.5 text-sm font-semibold">
-            <label for="password">Mật khẩu</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required="required"
-                   class="min-h-11 w-full rounded-[10px] border border-[#ddd6da] bg-white px-3 py-2 text-sm">
-        </div>
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-        <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson" type="submit">🔒 Đăng nhập</button>
-    </form>
-    </div>
+
+        <form class="auth-form" th:action="@{/login}" method="post">
+            <div>
+                <h2>Thông tin tài khoản</h2>
+                <p>Nhập tên đăng nhập và mật khẩu được cấp</p>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Tên đăng nhập</label>
+                <input id="username" name="username" type="text" autocomplete="username" required="required" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required="required" />
+            </div>
+
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+            <div class="form-actions">
+                <button type="submit" style="width: 100%;">Đăng nhập</button>
+            </div>
+        </form>
     </div>
 </main>
 </body>

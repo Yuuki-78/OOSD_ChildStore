@@ -1,38 +1,49 @@
 <!DOCTYPE html>
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: layout('Lịch sử đơn hàng', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Lịch sử đơn hàng</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Lịch sử đơn hàng</h1><p class="mt-1.5 text-sm text-muted" sec:authorize="hasRole('MANAGER')">Toàn bộ đơn cửa hàng</p><p class="mt-1.5 text-sm text-muted" sec:authorize="hasRole('STAFF')">Đơn do bạn lập</p></div>
-    <p th:if="${orders.empty}">Chưa có đơn hàng.</p>
-    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
-    <table class="w-full min-w-max text-left text-sm" th:unless="${orders.empty}">
-        <thead class="bg-[#fff5f3]">
-        <tr>
-            <th>Mã đơn</th>
-            <th>Thời gian</th>
-            <th>Trạng thái</th>
-            <th>Tổng tiền</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr class="border-t border-[#f0ebed]" th:each="order : ${orders.content}">
-            <td><a th:href="@{/orders/{id}(id=${order.id})}" th:text="${order.id}"></a></td>
-            <td th:text="${@fmt.formatLocalDateTime(order.createdAt)}"></td>
-            <td th:text="${order.status}"></td>
-            <td th:text="${@fmt.formatVnd(order.totalVnd)}"></td>
-        </tr>
-        </tbody>
-    </table></div>
-    <nav class="flex flex-wrap items-center gap-3 text-sm" th:if="${orders.totalPages > 1}">
-        <a th:if="${orders.hasPrevious()}"
-           th:href="@{/orders(page=${orders.number - 1})}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#dfd9dc] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#fff3f4]">Trang trước</a>
-        <a th:if="${orders.hasNext()}"
-           th:href="@{/orders(page=${orders.number + 1})}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#dfd9dc] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#fff3f4]">Trang sau</a>
-    </nav>
+    <div class="page-header">
+        <div>
+            <h1>Lịch sử đơn hàng</h1>
+            <p class="page-subtitle" sec:authorize="hasRole('MANAGER')">Toàn bộ đơn hàng tại cửa hàng</p>
+            <p class="page-subtitle" sec:authorize="hasRole('STAFF')">Các đơn hàng do bạn lập</p>
+        </div>
     </div>
+
+    <p class="alert alert-info" th:if="${orders.empty}">Chưa có đơn hàng.</p>
+
+    <div class="table-wrap" th:unless="${orders.empty}">
+        <table>
+            <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+                <th>Tổng tiền</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders.content}">
+                <td><a th:href="@{/orders/{id}(id=${order.id})}" th:text="${order.id}" style="font-weight: 700;"></a></td>
+                <td th:text="${@fmt.formatLocalDateTime(order.createdAt)}"></td>
+                <td th:text="${order.status}"></td>
+                <td th:text="${@fmt.formatVnd(order.totalVnd)}" style="font-weight: 700;"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pagination" th:if="${orders.totalPages > 1}" aria-label="Phân trang đơn hàng">
+        <a class="btn btn-secondary btn-sm"
+           th:if="${orders.hasPrevious()}"
+           th:href="@{/orders(page=${orders.number - 1})}">Trang trước</a>
+        <a class="btn btn-secondary btn-sm"
+           th:if="${orders.hasNext()}"
+           th:href="@{/orders(page=${orders.number + 1})}">Trang sau</a>
+    </nav>
 </main>
 </body>
 </html>

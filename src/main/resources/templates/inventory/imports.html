@@ -4,35 +4,39 @@
       th:replace="~{layout :: layout('Lịch sử nhập kho', ~{::main})}">
 <body>
 <main>
-    <div class="space-y-5 py-7 sm:py-9">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div><a th:href="@{/}" class="text-sm font-medium text-muted hover:underline">Trang chủ</a><span class="mx-2 text-muted">/</span><span class="text-sm font-semibold text-lucky">Lịch sử nhập kho</span><h1 class="mt-2 text-[28px] font-extrabold tracking-tight sm:text-[32px]">Lịch sử nhập kho</h1></div>
-        <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-lucky px-4 py-2 text-sm font-bold text-white hover:bg-crimson" th:href="@{/inventory/import}">Nhập thêm hàng</a>
+    <div class="page-header">
+        <div>
+            <h1>Lịch sử nhập kho</h1>
+            <p class="page-subtitle">Danh sách các phiếu nhập hàng đã thực hiện</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn" th:href="@{/inventory/import}">Nhập thêm hàng</a>
+        </div>
     </div>
 
-    <div class="rounded-2xl border border-[#ebe7e9] bg-white shadow-[0_4px_16px_#5d203007] overflow-x-auto">
-    <table class="w-full min-w-max text-left text-sm">
-        <thead class="bg-[#fff5f3]">
-        <tr>
-            <th>Mã phiếu</th>
-            <th>SKU</th>
-            <th>Số lượng</th>
-            <th>Thời gian</th>
-            <th>Người thực hiện</th>
-            <th>Ghi chú</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr class="border-t border-[#f0ebed]" th:each="record : ${imports}">
-            <td th:text="${record.importCode}"></td>
-            <td th:text="${record.product.sku}"></td>
-            <td th:text="${record.quantity}"></td>
-            <td th:text="${record.importedAt}"></td>
-            <td th:text="${record.importedBy}"></td>
-            <td th:text="${record.note}"></td>
-        </tr>
-        </tbody>
-    </table></div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Mã phiếu</th>
+                <th>SKU</th>
+                <th>Số lượng</th>
+                <th>Thời gian</th>
+                <th>Người thực hiện</th>
+                <th>Ghi chú</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="record : ${imports}">
+                <td th:text="${record.importCode}"></td>
+                <td th:text="${record.product.sku}"></td>
+                <td th:text="${record.quantity}"></td>
+                <td th:text="${record.importedAt}"></td>
+                <td th:text="${record.importedBy}"></td>
+                <td th:text="${record.note}"></td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 </main>
 </body>
