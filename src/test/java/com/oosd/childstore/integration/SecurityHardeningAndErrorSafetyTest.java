@@ -12,6 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.salespointframework.useraccount.UserAccount;
+import org.salespointframework.useraccount.UserAccountManagement;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -19,6 +21,9 @@ class SecurityHardeningAndErrorSafetyTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private UserAccountManagement userAccountManagement;
 
     @Test
     void bcryptHashIsNotPlainPassword() {
@@ -51,5 +56,16 @@ class SecurityHardeningAndErrorSafetyTest {
         String body = response.getContentAsString();
         assertFalse(body.contains("Whitelabel"));
         assertFalse(body.contains("java.lang"));
+    }
+
+    @Test
+    void seededStaffHashIsBcryptAndNotPlainPassword() {
+        UserAccount staff = userAccountManagement.findByUsername("staff")
+                .orElseThrow();
+        String hash = staff.getPassword().toString();
+
+        assertTrue(hash.startsWith("$2"));
+        assertFalse(hash.equals("Staff@2026"));
+        assertTrue(new BCryptPasswordEncoder().matches("Staff@2026", hash));
     }
 }
