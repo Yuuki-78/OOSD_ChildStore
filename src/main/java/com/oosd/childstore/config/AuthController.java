@@ -16,7 +16,7 @@ public class AuthController {
         if (authentication != null
                 && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken)) {
-            return "redirect:/catalog";
+            return "redirect:/";
         }
         return "auth/login";
     }

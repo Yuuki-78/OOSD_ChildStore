@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) ->
-                                response.sendRedirect("/catalog"))
+                                response.sendRedirect("/"))
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout
