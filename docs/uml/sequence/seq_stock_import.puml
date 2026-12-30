@@ -72,7 +72,6 @@ else Có quyền Quản lý hợp lệ
         ImpRepo --> InvSvc : savedRecord
         deactivate ImpRepo
 
-        InvSvc -> InvSvc : Cập nhật danh sách cảnh báo (EX-03)
         InvSvc --> Ctrl : savedRecord & số tồn mới
         deactivate InvSvc
         Ctrl --> Manager : Thông báo nhập hàng thành công

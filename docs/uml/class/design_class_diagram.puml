@@ -37,15 +37,20 @@ skinparam class {
 
 package "sales" {
     class "PosController" as PosCtrl {
-        + addToCart(productId, qty) : String
-        + checkout(req, user) : String
+        + cart(session, model) : String
+        + addItem(productId, qty, session) : String
+        + updateQuantity(productId, qty, session) : String
+        + removeItem(productId, session) : String
+        + checkout(paymentType, cashReceived, simulateFail, authentication, session) : String
     }
 
     class "SalesCheckoutFacade" as Facade <<Facade>> {
         + addToCart(cart, productId, qty) : void
-        + updateQuantity(cart, itemId, qty) : void
-        + removeItem(cart, itemId) : void
-        + checkout(cart, req, user) : Order
+        + updateCartQuantity(cart, productId, qty) : void
+        + removeFromCart(cart, productId) : void
+        + buildCartSummary(cart) : CartSummaryView
+        + checkout(cart, request, username) : Order
+        + clearCart(cart) : void
     }
 }
 
@@ -72,8 +77,9 @@ package "sales.payment" {
 
 package "order" {
     class "OrderQueryService" as OrderQrySvc {
-        + findOrdersForUser(user) : List<Order>
-        + findOrderDetailForUser(id, user) : Order
+        + findOrdersForUser(user, authentication, pageable) : Page<OrderSummaryView>
+        + findOrdersForUser(user, pageable) : Page<OrderSummaryView>
+        + findOrderDetailForUser(id, user, authentication) : OrderDetailView
     }
 }
 
@@ -97,14 +103,17 @@ package "catalog" {
 
     interface "ToyCatalogRepository" as ToyCatRepo {
         + findBySku(sku) : Optional<ToyProduct>
-        + searchAndFilter(criteria) : List<ToyProduct>
+        + findBySkuIgnoreCase(sku) : Optional<ToyProduct>
+        + findByStatus(status) : Streamable<ToyProduct>
     }
 
     class "ProductService" as ProductService {
         + createProduct(form) : ToyProduct
         + updateProduct(id, form) : ToyProduct
-        + changeStatus(id, status) : void
-        + search(criteria) : List<ToyProduct>
+        + discontinueProduct(id) : ToyProduct
+        + reactivateProduct(id) : ToyProduct
+        + findAll() : Streamable<ToyProduct>
+        + searchActiveProducts(filter) : List<ToyProduct>
     }
 }
 
@@ -114,7 +123,7 @@ package "inventory" {
         - importCode : String
         - importedBy : String
         - quantity : int
-        - importedAt : Instant
+        - importedAt : LocalDateTime
         - note : String
     }
 
@@ -123,8 +132,9 @@ package "inventory" {
     }
 
     class "InventoryService" as InvService {
-        + importStock(productId, qty, manager, note)
-        + lockAndCheckStock(cart : Cart) : void
+        + importStock(productId, qty, note, performedBy) : StockImportRecord
+        + lockAndCheckStock(requested) : List<UniqueInventoryItem>
+        + getImportHistory() : List<StockImportRecord>
         + getLowStockAlerts() : List<LowStockAlert>
     }
 }
@@ -137,6 +147,7 @@ package "Salespoint Framework" <<framework>> {
     class "OrderManagement<T>" as SP_OrderMgmt
     class "Order" as SP_Order
     class "Cart" as SP_Cart
+    interface "UserAccountManagement" as SP_UserMgmt
     abstract class "PaymentMethod" as SP_PayMethod
     class "Cash" as SP_Cash
     class "UserAccount" as SP_User
@@ -147,7 +158,7 @@ Facade --> PayStrategy
 Facade --> ToyCatRepo
 Facade --> InvService
 Facade --> SP_OrderMgmt
-Facade --> SP_Cart
+Facade --> SP_UserMgmt
 
 CashStrat ..|> PayStrategy
 CardStrat ..|> PayStrategy
@@ -157,9 +168,10 @@ CardMethod --|> SP_PayMethod
 
 OrderQrySvc --> SP_OrderMgmt
 OrderQrySvc --> SP_Order
+OrderQrySvc --> SP_User
 
 ProductService --> ToyCatRepo
-ProductService --> InvService
+ProductService --> SP_Inventory
 ToyProduct --|> SP_Product
 ToyCatRepo --|> SP_Catalog
 
