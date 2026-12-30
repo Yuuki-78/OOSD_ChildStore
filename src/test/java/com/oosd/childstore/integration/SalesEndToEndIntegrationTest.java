@@ -1,7 +1,9 @@
 package com.oosd.childstore.integration;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.oosd.childstore.catalog.ToyCategory;
@@ -29,7 +31,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -135,6 +139,72 @@ class SalesEndToEndIntegrationTest {
                     assertTrue(body.contains("Mã tham chiếu"));
                     assertTrue(body.contains(reference));
                 });
+    }
+
+    @Test
+    void fullNineStepSalesCycleRunsCatalogCartCheckoutOrderAlertImportAndOldOrder()
+            throws Exception {
+        ensureAccount("staff", "Staff@2026", "STAFF");
+        ensureAccount("manager", "Manager@2026", "MANAGER");
+        ToyProduct product = createProduct("E2E-009", 6, 5);
+        MockHttpSession session = new MockHttpSession();
+
+        mockMvc.perform(get("/catalog")
+                        .with(user("staff").roles("STAFF"))
+                        .param("keyword", "E2E-009")
+                        .param("category", "ASSEMBLY"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/catalog/" + product.getId())
+                        .with(user("staff").roles("STAFF")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/pos/cart/items")
+                        .with(user("staff").roles("STAFF"))
+                        .with(csrf())
+                        .session(session)
+                        .param("productId", product.getId().toString())
+                        .param("quantity", "2"))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/pos/cart")
+                        .with(user("staff").roles("STAFF"))
+                        .session(session))
+                .andExpect(status().isOk());
+
+        MvcResult checkout = mockMvc.perform(post("/pos/checkout")
+                        .with(user("staff").roles("STAFF"))
+                        .with(csrf())
+                        .session(session)
+                        .param("paymentType", "CASH")
+                        .param("cashReceived", "500000"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        String orderUrl = checkout.getResponse().getRedirectedUrl();
+        assertTrue(orderUrl != null && orderUrl.startsWith("/orders/"));
+        assertEquals(4, getStock(product.getId()));
+
+        mockMvc.perform(get(orderUrl)
+                        .with(user("staff").roles("STAFF")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/inventory/alerts")
+                        .with(user("manager").roles("MANAGER")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/inventory/import")
+                        .with(user("manager").roles("MANAGER"))
+                        .with(csrf())
+                        .param("productId", product.getId().toString())
+                        .param("quantity", "10")
+                        .param("note", "full e2e"))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(14, getStock(product.getId()));
+        mockMvc.perform(get(orderUrl)
+                        .with(user("staff").roles("STAFF")))
+                .andExpect(status().isOk());
     }
 
     private ToyProduct createProduct(String sku, int stock, int threshold) {
