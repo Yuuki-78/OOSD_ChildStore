@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: native-it
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/childstore_it?currentSchema=childstore}
+    username: ${DB_USERNAME:childstore}
+    password: ${DB_PASSWORD:childstore}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: create-drop
