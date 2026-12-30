@@ -36,10 +36,10 @@ class AuthSecurityTest {
     }
 
     @Test
-    void authenticatedStaffOpeningLoginRedirectsToCatalog() throws Exception {
+    void authenticatedStaffOpeningLoginRedirectsToHome() throws Exception {
         mockMvc.perform(get("/login").with(user("staff").roles("STAFF")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/catalog"));
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test
