@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+  <rect width="640" height="420" fill="#f7f2e8"/>
+  <rect x="190" y="90" width="260" height="220" rx="24" fill="#e7dcc8" stroke="#c98a2c" stroke-width="8"/>
+  <circle cx="265" cy="165" r="34" fill="#c98a2c"/>
+  <path d="M225 280l75-75 52 52 38-38 40 61H225z" fill="#b91c1c"/>
+  <text x="320" y="355" text-anchor="middle" fill="#6f6254" font-family="Arial, sans-serif" font-size="24">Không có ảnh sản phẩm</text>
+</svg>

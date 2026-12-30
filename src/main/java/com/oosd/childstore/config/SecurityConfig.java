@@ -16,7 +16,7 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/", "/css/**", "/js/**", "/error", "/error/**",
+                        .requestMatchers("/", "/css/**", "/js/**", "/images/**", "/error", "/error/**",
                                 "/login", "/login/**").permitAll()
                         .requestMatchers("/products/**").hasRole("MANAGER")
                         .requestMatchers("/inventory/import", "/inventory/import/**",

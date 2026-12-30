@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Danh mục đồ chơi - ChildStore</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 <main>
@@ -50,20 +51,28 @@
         <p>Không tìm thấy sản phẩm phù hợp.</p>
     </section>
 
-    <section th:each="product : ${products}">
-        <h2>
-            <a th:href="@{/catalog/{id}(id=${product.id})}" th:text="${product.name}"></a>
-        </h2>
-        <p th:text="${product.sku}"></p>
-        <p th:text="${product.ageRangeDisplay}"></p>
-        <p th:text="${product.priceVnd}"></p>
-        <form th:action="@{/pos/cart/items}" method="post">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <input type="hidden" name="productId" th:value="${product.id}">
-            <input type="number" name="quantity" value="1" min="1">
-            <button type="submit">Thêm vào giỏ</button>
-        </form>
-    </section>
+    <div class="product-grid" th:unless="${#lists.isEmpty(products)}">
+        <section class="product-card" th:each="product : ${products}">
+            <a th:href="@{/catalog/{id}(id=${product.id})}" class="product-image-link">
+                <img class="product-image"
+                     th:src="@{/images/products/{sku}.jpg(sku=${product.sku})}"
+                     th:alt="${product.name}"
+                     onerror="this.onerror=null;this.src='/images/products/placeholder.svg';">
+            </a>
+            <h2>
+                <a th:href="@{/catalog/{id}(id=${product.id})}" th:text="${product.name}"></a>
+            </h2>
+            <p th:text="${product.sku}"></p>
+            <p th:text="${product.ageRangeDisplay}"></p>
+            <p th:text="${product.priceVnd}"></p>
+            <form th:action="@{/pos/cart/items}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <input type="number" name="quantity" value="1" min="1">
+                <button type="submit">Thêm vào giỏ</button>
+            </form>
+        </section>
+    </div>
 </main>
 </body>
 </html>

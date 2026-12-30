@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${product.name}">Chi tiết đồ chơi</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 <main>
     <p><a th:href="@{/catalog}">Quay lại danh mục</a></p>
     <h1 th:text="${product.name}"></h1>
+    <img class="detail-product-image"
+         th:src="@{/images/products/{sku}.jpg(sku=${product.sku})}"
+         th:alt="${product.name}"
+         onerror="this.onerror=null;this.src='/images/products/placeholder.svg';">
     <p>Mã SKU: <span th:text="${product.sku}"></span></p>
     <p>Giá: <span th:text="${product.priceVnd}"></span> VND</p>
     <p>Nhóm: <span th:text="${product.category}"></span></p>
