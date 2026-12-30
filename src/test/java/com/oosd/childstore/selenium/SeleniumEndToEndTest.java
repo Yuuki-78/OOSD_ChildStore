@@ -42,6 +42,7 @@ class SeleniumEndToEndTest {
     private String staffUsername;
     private String managerUsername;
     private String baseUrl;
+    private long stepDelayMillis;
 
     /**
      * Tạo account STAFF/MANAGER test và ChromeDriver.
@@ -55,8 +56,15 @@ class SeleniumEndToEndTest {
         createAccount(managerUsername, "MANAGER");
 
         ChromeOptions options = new ChromeOptions();
+        boolean headless = Boolean.parseBoolean(
+                System.getProperty("selenium.headless", "true"));
+        stepDelayMillis = Long.parseLong(System.getProperty(
+                "selenium.step.delay",
+                headless ? "0" : "700"));
+        if (headless) {
+            options.addArguments("--headless=new");
+        }
         options.addArguments(
-                "--headless=new",
                 "--window-size=1920,1080",
                 "--no-sandbox",
                 "--disable-dev-shm-usage");
@@ -81,13 +89,16 @@ class SeleniumEndToEndTest {
     @Test
     void loginFailureAndLogoutWork() {
         login(staffUsername, "wrong");
+        pause();
         assertTrue(wait.until(ExpectedConditions.visibilityOfElementLocated(
                         By.xpath("//*[contains(text(),'Tên đăng nhập hoặc mật khẩu không đúng.')]")))
                 .isDisplayed());
 
         login(staffUsername, TEST_PASSWORD);
+        pause();
         assertTrue(wait.until(ExpectedConditions.urlToBe(baseUrl + "/")));
         logout();
+        pause();
         assertTrue(wait.until(ExpectedConditions.urlContains("/login?logout")));
     }
 
@@ -97,27 +108,33 @@ class SeleniumEndToEndTest {
     @Test
     void staffFullSalesCycleWorks() {
         login(staffUsername, TEST_PASSWORD);
+        pause();
         driver.get(baseUrl + "/catalog");
         WebElement keyword = wait.until(ExpectedConditions.elementToBeClickable(
                 By.id("keyword")));
         keyword.clear();
         keyword.sendKeys("ASM-001");
+        pause();
         driver.findElement(By.cssSelector(
                         "form.filter-panel button[type='submit']"))
                 .click();
+        pause();
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("form.product-cart-form")));
         driver.findElement(By.cssSelector(
                         "form.product-cart-form button[type='submit']"))
                 .click();
+        pause();
         wait.until(ExpectedConditions.urlContains("/pos/cart"));
 
         WebElement paymentType = wait.until(
                 ExpectedConditions.elementToBeClickable(By.id("paymentType")));
         new Select(paymentType).selectByValue("CASH");
+        pause();
         driver.findElement(By.xpath(
                         "//button[contains(normalize-space(.),'Thanh toán')]"))
                 .click();
+        pause();
         wait.until(ExpectedConditions.urlContains("/orders/"));
         assertTrue(driver.getPageSource().contains("Hóa đơn bán hàng"));
         assertTrue(driver.getPageSource().contains("COMPLETED"));
@@ -129,6 +146,7 @@ class SeleniumEndToEndTest {
     @Test
     void managerCreatesProductAndImportsStock() {
         login(managerUsername, TEST_PASSWORD);
+        pause();
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         String sku = ("SEL-" + suffix).toUpperCase();
         String name = "Selenium Product " + suffix;
@@ -136,18 +154,28 @@ class SeleniumEndToEndTest {
         driver.get(baseUrl + "/products/new");
         wait.until(ExpectedConditions.elementToBeClickable(By.id("sku")))
                 .sendKeys(sku);
+        pause();
         driver.findElement(By.id("name")).sendKeys(name);
+        pause();
         driver.findElement(By.id("priceVnd")).sendKeys("150000");
+        pause();
         new Select(driver.findElement(By.id("category")))
                 .selectByValue("EDUCATIONAL");
+        pause();
         driver.findElement(By.id("brand")).sendKeys("Selenium");
+        pause();
         driver.findElement(By.id("minAge")).sendKeys("3");
+        pause();
         driver.findElement(By.id("maxAge")).sendKeys("12");
+        pause();
         driver.findElement(By.id("lowStockThreshold")).sendKeys("2");
+        pause();
         driver.findElement(By.id("initialStock")).sendKeys("5");
+        pause();
         driver.findElement(By.xpath(
                         "//button[contains(normalize-space(.),'Lưu sản phẩm')]"))
                 .click();
+        pause();
         wait.until(ExpectedConditions.urlToBe(baseUrl + "/products"));
         assertTrue(
                 driver.getPageSource().contains(sku),
@@ -163,11 +191,15 @@ class SeleniumEndToEndTest {
                 .orElseThrow()
                 .getAttribute("value");
         productSelect.selectByValue(productValue);
+        pause();
         driver.findElement(By.id("quantity")).sendKeys("3");
+        pause();
         driver.findElement(By.id("note")).sendKeys("Selenium import");
+        pause();
         driver.findElement(By.xpath(
                         "//button[contains(normalize-space(.),'Lưu phiếu nhập')]"))
                 .click();
+        pause();
         wait.until(ExpectedConditions.urlToBe(baseUrl + "/inventory"));
         assertTrue(driver.getPageSource().contains(sku));
     }
@@ -189,6 +221,7 @@ class SeleniumEndToEndTest {
         driver.findElement(By.xpath(
                         "//button[contains(normalize-space(.),'Đăng nhập')]"))
                 .click();
+        pause();
         if ("wrong".equals(password)) {
             wait.until(ExpectedConditions.urlContains("/login?error"));
         } else {
@@ -202,5 +235,18 @@ class SeleniumEndToEndTest {
         wait.until(ExpectedConditions.elementToBeClickable(
                         By.xpath("//button[contains(normalize-space(.),'Đăng xuất')]")))
                 .click();
+        pause();
+    }
+
+    private void pause() {
+        if (stepDelayMillis > 0) {
+            try {
+                Thread.sleep(stepDelayMillis);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(
+                        "Selenium step delay bị gián đoạn.", exception);
+            }
+        }
     }
 }

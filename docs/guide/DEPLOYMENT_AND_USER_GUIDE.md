@@ -172,16 +172,30 @@ Nếu cần chạy H2 cục bộ:
 Selenium 4 dùng Chrome thật, app random port và PostgreSQL native `childstore_it`.
 
 ```powershell
-.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest"
+.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest,SeleniumFunctionCoverageTest"
+```
+
+Lệnh trên chạy Chrome headless, không hiện cửa sổ. Để xem Chrome thao tác trực tiếp:
+
+```powershell
+.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest,SeleniumFunctionCoverageTest" "-Dselenium.headless=false" "-Dselenium.step.delay=700"
 ```
 
 Selenium Manager tự tìm/tải ChromeDriver phù hợp. Nếu máy offline, ChromeDriver tương thích phải có trong Selenium Manager cache hoặc PATH.
 
-Suite hiện có 3 test:
+Suite hiện có 15 test:
 
 - Login sai → thông báo chung, login staff đúng → logout.
 - Staff tìm `ASM-001`, thêm giỏ, checkout CASH và xem hóa đơn `COMPLETED`.
 - Manager tạo sản phẩm mới bằng UI và nhập thêm tồn kho.
+- Catalog filter/detail.
+- Cart update/remove.
+- Staff order history/inventory.
+- Manager import history/alerts.
+- Manager edit/discontinue/reactivate.
+- Staff forbidden manager route / manager product management.
+- CARD_TRANSFER checkout.
+- Failed payment keeps cart.
 
 Selenium không thay thế concurrent/deadlock/p95/persistence test; các test đó vẫn chạy bằng JUnit trên PostgreSQL native.
 

@@ -30,7 +30,7 @@ Dự án là ứng dụng POS web cho cửa hàng đồ chơi trẻ em, sử d�
 | 12 | Mật khẩu lưu thế nào? | Salespoint `UserAccountManagement` tạo tài khoản qua `Password.UnencryptedPassword`; mật khẩu được framework băm BCrypt. |
 | 13 | CSRF có được bật không? | Spring Security CSRF mặc định bật; form POST dùng `_csrf`, logout nằm trong POST form. |
 | 14 | Lỗi hệ thống được che giấu thế nào? | `GlobalExceptionHandler` trả `error/500` và chỉ log server-side, không trả secret/stack trace cho client. |
-| 15 | Kiểm thử bao phủ những gì? | Có unit/MVC/integration/concurrency/p95/persistence và Selenium Chrome E2E cho login, staff sales cycle, manager product/import. Full verify: 130 tests PASS. |
+| 15 | Kiểm thử bao phủ những gì? | Có unit/MVC/integration/concurrency/p95/persistence và 15 Selenium Chrome E2E cho login, staff sales cycle, catalog/cart/order/inventory/product/import/alerts/security/payment. Full verify: 142 tests PASS. |
 
 ## 4. Hạn chế còn lại
 

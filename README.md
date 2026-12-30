@@ -159,7 +159,7 @@ Profile Maven mặc định là PostgreSQL native `childstore_it`; database test
 .\mvnw.cmd -B verify
 ```
 
-Lệnh này chạy toàn bộ unit/integration/Selenium và tạo `target/site/jacoco/index.html`. Full verify hiện tại: 130 tests, 0 failure, 0 error, 0 skipped.
+Lệnh này chạy toàn bộ unit/integration/Selenium và tạo `target/site/jacoco/index.html`. Full verify hiện tại: 142 tests, 0 failure, 0 error, 0 skipped.
 
 Nếu chỉ muốn H2 local:
 
@@ -169,15 +169,29 @@ Nếu chỉ muốn H2 local:
 
 ### 6.2. Chạy Selenium E2E
 
-Selenium 4 chạy Chrome thật trên random port, tạo account STAFF/MANAGER test riêng, và kiểm thử:
+Selenium 4 chạy Chrome thật trên random port, tạo account STAFF/MANAGER test riêng, và kiểm thử 15 test:
 
 - Login sai → thông báo chung.
 - Staff login/logout.
 - Staff tìm `ASM-001`, thêm giỏ, checkout CASH, xem hóa đơn `COMPLETED`.
 - Manager tạo sản phẩm mới bằng UI và nhập thêm tồn kho.
+- Catalog filter/detail.
+- Cart update/remove.
+- Staff order history/inventory.
+- Manager import history/alerts.
+- Manager edit/discontinue/reactivate.
+- Staff forbidden manager route / manager product management.
+- CARD_TRANSFER checkout.
+- Failed payment keeps cart.
 
 ```powershell
-.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest"
+.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest,SeleniumFunctionCoverageTest"
+```
+
+Lệnh trên chạy Chrome headless, không hiện cửa sổ. Để xem Chrome thao tác trực tiếp:
+
+```powershell
+.\mvnw.cmd -B test "-Dtest=SeleniumEndToEndTest,SeleniumFunctionCoverageTest" "-Dselenium.headless=false" "-Dselenium.step.delay=700"
 ```
 
 Yêu cầu Chrome/Chromium hiện đại. Selenium Manager tự tìm/tải ChromeDriver phù hợp; nếu môi trường offline, đặt ChromeDriver tương thích trong Selenium Manager cache hoặc PATH.

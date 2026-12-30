@@ -20,6 +20,7 @@
     <properties>
         <java.version>25</java.version>
         <salespoint.version>11.0.0</salespoint.version>
+        <selenium.headless>true</selenium.headless>
     </properties>
 
     <repositories>
@@ -105,6 +106,7 @@
                     </includes>
                     <systemPropertyVariables>
                         <spring.profiles.active>test</spring.profiles.active>
+                        <selenium.headless>${selenium.headless}</selenium.headless>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -171,6 +173,7 @@
                             <systemPropertyVariables>
                                 <spring.profiles.active>native-it</spring.profiles.active>
                                 <DB_URL>${it.db.url}</DB_URL>
+                                <selenium.headless>${selenium.headless}</selenium.headless>
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>
