@@ -7,7 +7,7 @@
 | **Dự án / Đề tài** | `OOSD_ChildStore` — Đề tài 16: Quản lý cửa hàng đồ chơi trẻ em (*Đồ chơi lắp ráp, búp bê, trò chơi giáo dục*) |
 | **Nhóm phát triển** | Nhóm 02 sinh viên — Nguyễn Yến Nhi (`4651050189`) và Võ Trần Trang Châu (`4651050023`) |
 | **Phiên bản tài liệu** | `1.1` — Thiết kế mục tiêu (*Target Design*) cho giai đoạn cài đặt `D03` (đồng bộ với `SRS.md` phiên bản `1.5` và 08 sơ đồ PlantUML) |
-| **Trạng thái mã nguồn** | Đã khởi tạo project Maven và Spring Boot; các phân hệ nghiệp vụ còn chờ triển khai |
+| **Trạng thái mã nguồn** | Các phân hệ nghiệp vụ chính đã được triển khai; mã nguồn nằm trong `src/main/java/com/oosd/childstore/` |
 | **Ngăn xếp công nghệ** | Java 25 · Spring Boot 4.1.1 · Salespoint Framework 11.0.0 · Maven · Spring MVC + Thymeleaf · PostgreSQL (cục bộ/container tùy chọn) · JUnit 5 |
 | **Ngày lập** | `23/12/2026` |
 | **Tài liệu đầu vào** | [SRS.md](../requirement/SRS.md) (`D01`) · Đề bài học phần *Xây dựng ứng dụng quản lý bán hàng hướng đối tượng sử dụng Salespoint Framework* · Bộ 08 sơ đồ PlantUML trong `docs/uml/` (`D02`) |
