@@ -10,7 +10,7 @@
 | **Trạng thái mã nguồn** | Đã khởi tạo project Maven và Spring Boot; các phân hệ nghiệp vụ còn chờ triển khai |
 | **Ngăn xếp công nghệ** | Java 25 · Spring Boot 4.1.1 · Salespoint Framework 11.0.0 · Maven · Spring MVC + Thymeleaf · PostgreSQL (cục bộ/container tùy chọn) · JUnit 5 |
 | **Ngày lập** | `23/12/2026` |
-| **Tài liệu đầu vào** | [SRS.md](../requirement/SRS.md) (`D01`) · [Đề bài gốc](../req_base/do_an_quan_ly_ban_hang_salespoint.md) · Bộ 08 sơ đồ PlantUML trong `docs/uml/` (`D02`) |
+| **Tài liệu đầu vào** | [SRS.md](../requirement/SRS.md) (`D01`) · Đề bài học phần *Xây dựng ứng dụng quản lý bán hàng hướng đối tượng sử dụng Salespoint Framework* · Bộ 08 sơ đồ PlantUML trong `docs/uml/` (`D02`) |
 
 **Mục lục nhanh:** [1. Giới thiệu](#1-introduction) · [2. Tổng quan & Kiến trúc](#2-architecture) · [3. Thiết kế Dữ liệu](#3-data-design) · [4. Thiết kế Chi tiết](#4-detailed-design) ([4.2. Mẫu thiết kế](#42-design-patterns)) · [5. Giao tiếp & Giao diện](#5-interface-api) · [6. Phi chức năng & Dùng chung](#6-nfr-cross-cutting) · [7. Quyết định & Ràng buộc](#7-decisions-constraints)
 
@@ -81,7 +81,7 @@ Tài liệu **Software Design Document (SDD)** chuyển hóa toàn bộ yêu c�
 | Tài liệu | Mô tả | Liên kết |
 | :--- | :--- | :--- |
 | **SRS (`D01`)** | Đặc tả yêu cầu phần mềm chuẩn IEEE Std 830-1998, 13 Use Case & 03 sơ đồ phân tích | [SRS.md](../requirement/SRS.md) |
-| **Đề bài học phần** | Yêu cầu Mục 5–12, Mục 18 (15 câu hỏi bảo vệ) và Đề tài 16 (Mục 19) | [do_an_quan_ly_ban_hang_salespoint.md](../req_base/do_an_quan_ly_ban_hang_salespoint.md) |
+| **Đề bài học phần** | Yêu cầu Mục 5–12, Mục 18 (15 câu hỏi bảo vệ) và Đề tài 16 (Mục 19) | *Xây dựng ứng dụng quản lý bán hàng hướng đối tượng sử dụng Salespoint Framework* |
 | **Khai báo dự án** | Thông tin nhóm 02 sinh viên, cấu trúc thư mục và liên kết toàn bộ sơ đồ | [README.md](../../README.md) |
 | **Bộ sơ đồ UML (`D02`)** | 08 sơ đồ PlantUML (`.puml`); ERD source theo mapping hiện tại | [usecase](../uml/usecase/usecase_diagram.png) · [subsystem](../uml/architechture/subsystem_diagram.png) · [erd source](../uml/erd/erd_diagram.puml) · [design_class](../uml/class/design_class_diagram.png) · [seq_sales](../uml/sequence/seq_sales_checkout.png) · [seq_import](../uml/sequence/seq_stock_import.png) · [state](../uml/state/order_state_diagram.png) |
 | **Tài liệu chuẩn** | Bruegge & Dutoit (*OOSE*, 3rd Ed.); [Salespoint Framework Reference](https://st.inf.tu-dresden.de/SalesPoint/salespoint-reference.html); ISO/IEC 25010 | — |

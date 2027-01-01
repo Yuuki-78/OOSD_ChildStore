@@ -67,12 +67,8 @@ Cửa hàng **OOSD_ChildStore** kinh doanh ba nhóm sản phẩm chính: **đồ
 OOSD_ChildStore/
 ├── README.md                                       # Khai báo Đề tài số 16 và tổng quan dự án
 └── docs/
-    ├── req_base/
-    │   └── do_an_quan_ly_ban_hang_salespoint.md    # Đề bài gốc của học phần
     ├── requirement/                                # Bộ tài liệu yêu cầu (D01)
-    │   ├── README.md                               # Mục lục bộ tài liệu D01 & quy ước mã
     │   └── SRS.md                                  # Đặc tả Yêu cầu Phần mềm chuẩn IEEE Std 830-1998 (có nhúng Sơ đồ Use Case, Lớp phân tích, Trạng thái)
-    ├── architechture/                              # Tài liệu kiến trúc chi tiết (sẽ bổ sung khi triển khai)
     ├── design/                                     # Tài liệu thiết kế phần mềm (SDD — D02 / D06)
     │   └── SDD.md                                  # Kiến trúc, Dữ liệu, Strategy & Facade, API MVC, ADR
     └── uml/                                        # Hồ sơ sơ đồ PlantUML (D02)
@@ -100,7 +96,7 @@ OOSD_ChildStore/
 ```
 
 Truy cập nhanh bộ tài liệu yêu cầu (**D01**), thiết kế (**SDD — D02 / D06**) & toàn bộ sơ đồ UML:
-- **[Đặc tả Yêu cầu Phần mềm — SRS chuẩn IEEE Std 830-1998](docs/requirement/SRS.md)** | [Mục lục D01](docs/requirement/README.md)
+- **[Đặc tả Yêu cầu Phần mềm — SRS chuẩn IEEE Std 830-1998](docs/requirement/SRS.md)**
 - **[Tài liệu Thiết kế Phần mềm — SDD (Strategy, Facade, PostgreSQL)](docs/design/SDD.md)**
 - **Phân tích (mức SRS):** [Use Case](docs/uml/usecase/usecase_diagram.png) · [Analysis Class](docs/uml/class/analysis_class_diagram.png) · [Order State](docs/uml/state/order_state_diagram.png)
 - **Thiết kế (mức Design):** [Subsystem](docs/uml/architechture/subsystem_diagram.png) · [Design Class](docs/uml/class/design_class_diagram.png) · [ERD source](docs/uml/erd/erd_diagram.puml) · [Seq Bán hàng](docs/uml/sequence/seq_sales_checkout.png) · [Seq Nhập kho](docs/uml/sequence/seq_stock_import.png)
@@ -200,7 +196,7 @@ Selenium kiểm thử UI/E2E. Concurrency/deadlock/p95/persistence vẫn dùng J
 
 ## 7. Tài liệu tham khảo
 
-1. Đề bài đồ án học phần: [do_an_quan_ly_ban_hang_salespoint.md](docs/req_base/do_an_quan_ly_ban_hang_salespoint.md).
+1. Đề bài đồ án học phần: *Xây dựng ứng dụng quản lý bán hàng hướng đối tượng sử dụng Salespoint Framework*.
 2. IEEE Std 830-1998, ISO/IEC/IEEE 29148:2018 và ISO/IEC 25010.
 3. Bernd Bruegge và Allen H. Dutoit, *Object-Oriented Software Engineering Using UML, Patterns, and Java*, Third Edition.
 4. TU Dresden — Software Technology Group, [Salespoint Framework Reference](https://st.inf.tu-dresden.de/SalesPoint/salespoint-reference.html).

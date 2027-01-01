@@ -123,7 +123,7 @@ Hệ thống **OOSD_ChildStore** là ứng dụng web quản lý bán hàng tạ
 1. **IEEE Std 830-1998**, *IEEE Recommended Practice for Software Requirements Specifications*.
 2. **ISO/IEC/IEEE 29148:2018**, *Systems and software engineering — Life cycle processes — Requirements engineering* (quy chuẩn viết câu yêu cầu rõ ràng bằng mệnh đề *"Hệ thống phải..."*).
 3. **ISO/IEC 25010**, *Systems and software Quality Requirements and Evaluation (SQuaRE)* (mô hình thuộc tính chất lượng sản phẩm phần mềm).
-4. Đề bài gốc của học phần: [do_an_quan_ly_ban_hang_salespoint.md](../req_base/do_an_quan_ly_ban_hang_salespoint.md).
+4. Đề bài gốc của học phần: *Xây dựng ứng dụng quản lý bán hàng hướng đối tượng sử dụng Salespoint Framework*.
 5. Bernd Bruegge và Allen H. Dutoit, *Object-Oriented Software Engineering Using UML, Patterns, and Java*, Third Edition.
 6. TU Dresden — Software Technology Group, [Salespoint Framework Reference](https://st.inf.tu-dresden.de/SalesPoint/salespoint-reference.html).
 
