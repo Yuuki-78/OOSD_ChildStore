@@ -5,6 +5,7 @@
 | Thuộc tính | Chi tiết |
 | :--- | :--- |
 | **Dự án / Đề tài** | `OOSD_ChildStore` — Đề tài 16: Quản lý cửa hàng đồ chơi trẻ em (*Đồ chơi lắp ráp, búp bê, trò chơi giáo dục*) |
+| **Nhóm phát triển** | Nhóm 02 sinh viên — Nguyễn Yến Nhi (`4651050189`) và Võ Trần Trang Châu (`4651050023`) |
 | **Phiên bản tài liệu** | `1.1` — Thiết kế mục tiêu (*Target Design*) cho giai đoạn cài đặt `D03` (đồng bộ với `SRS.md` phiên bản `1.5` và 08 sơ đồ PlantUML) |
 | **Trạng thái mã nguồn** | Đã khởi tạo project Maven và Spring Boot; các phân hệ nghiệp vụ còn chờ triển khai |
 | **Ngăn xếp công nghệ** | Java 25 · Spring Boot 4.1.1 · Salespoint Framework 11.0.0 · Maven · Spring MVC + Thymeleaf · PostgreSQL (cục bộ/container tùy chọn) · JUnit 5 |
@@ -29,7 +30,7 @@ Tài liệu **Software Design Document (SDD)** chuyển hóa toàn bộ yêu c�
 - Đặc tả tường minh **Interface – Hook – Slot** xuyên suốt cả tầng Backend (OOP / Spring Boot / Salespoint) lẫn tầng Frontend (Thymeleaf + Spring Security Extras + Bootstrap 5).
 - Hợp đồng tuyến HTTP MVC, bảo mật, xử lý lỗi, ghi log và các quyết định kiến trúc (`ADR-01`..`ADR-08`).
 
-**Đối tượng sử dụng:** Nhóm phát triển gồm **Nhi** và **Châu**, thành viên kiểm thử/review chéo và giảng viên hướng dẫn/đánh giá học phần.
+**Đối tượng sử dụng:** Nhóm phát triển gồm **Nguyễn Yến Nhi** (`4651050189`) và **Võ Trần Trang Châu** (`4651050023`), thành viên kiểm thử/review chéo và giảng viên hướng dẫn/đánh giá học phần.
 
 ### 1.2. Phạm vi (Scope)
 

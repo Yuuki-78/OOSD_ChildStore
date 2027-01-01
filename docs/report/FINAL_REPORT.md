@@ -4,6 +4,15 @@
 
 Dự án là ứng dụng POS web cho cửa hàng đồ chơi trẻ em, sử dụng Java 25, Spring Boot 4.1.1, Salespoint Framework 11.0.0, Thymeleaf, PostgreSQL 17, H2 profile và Selenium 4 Chrome E2E.
 
+### 1.1. Thành viên thực hiện & Phân công
+
+Bảng phân công cụ thể công việc giữa hai thành viên trong nhóm (chi tiết từng hạng mục xem tại [bảng minh chứng làm việc nhóm](../submission/D07_GitEvidence.md)):
+
+| STT | Họ và tên | MSSV | Công việc đảm nhận |
+| :---: | :--- | :---: | :--- |
+| 1 | **Nguyễn Yến Nhi** | `4651050189` | Thiết lập kho Git, nhánh làm việc và quy ước commit; khởi tạo dự án Maven, Spring Boot tích hợp Salespoint Framework và cấu hình PostgreSQL; xây dựng mô hình, quản trị sản phẩm (thêm, sửa, ngừng bán/mở bán lại dạng xóa mềm), xem danh mục, chi tiết, tìm kiếm theo tên/mã và lọc theo nhóm đồ chơi, thương hiệu, độ tuổi; xây dựng tra cứu tồn kho, khóa đồng thời chống bán âm kho, nhập thêm hàng, lịch sử phiếu nhập bất biến, dữ liệu mẫu cửa hàng và cảnh báo hàng sắp hết/hết hàng; viết kiểm thử cho danh mục, bộ lọc, tồn kho, nhập kho, cảnh báo, kiểm thử đồng thời chống bán vượt tồn/chống khóa chéo, kiểm thử hiệu năng và độ bền vững dữ liệu; cấu hình chạy kiểm thử một lệnh kèm đo độ phủ mã nguồn và lập báo cáo kiểm thử; đồng bộ 08 sơ đồ UML (PlantUML) với mã nguồn thực tế và biên soạn hướng dẫn cài đặt, cấu hình, sử dụng hệ thống. |
+| 2 | **Võ Trần Trang Châu** | `4651050023` | Xây dựng khung giao diện tiếng Việt trên Thymeleaf, tiện ích định dạng tiền tệ/thời gian, bộ trang báo lỗi và cơ chế xử lý ngoại lệ tập trung; cấu hình xác thực đăng nhập/đăng xuất, phân quyền 3 lớp (Quản lý cửa hàng và Nhân viên bán hàng), bảo vệ chống giả mạo yêu cầu, chống cố định phiên và khởi tạo tài khoản mẫu; cài đặt thanh toán mô phỏng tiền mặt và thẻ/chuyển khoản theo mẫu Strategy; xây dựng giỏ hàng phiên làm việc, tính tổng tiền tại máy chủ và điều phối giao dịch chốt đơn nguyên tử theo mẫu Facade; xây dựng tra cứu danh sách/chi tiết đơn hàng có phân trang, giữ nguyên đơn giá lúc bán và kiểm soát quyền sở hữu; viết kiểm thử cho xử lý lỗi, bảo mật, thanh toán, giỏ hàng, chốt đơn, lịch sử đơn hàng, kiểm thử tích hợp end-to-end 9 bước, các bất biến nghiệp vụ và ma trận phân quyền trên toàn bộ đường dẫn; đồng bộ thông tin nhóm, biên soạn báo cáo tổng kết kèm kịch bản trình diễn 7 bước, rà soát bảo mật kho Git, xuất hồ sơ báo cáo và tổng hợp minh chứng làm việc nhóm. |
+
 ## 2. Kiến trúc và trách nhiệm
 
 - Catalog và Inventory quản lý sản phẩm/tồn kho.

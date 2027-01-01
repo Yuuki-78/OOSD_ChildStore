@@ -1,19 +1,46 @@
-# D07 - Minh chứng làm việc nhóm bằng Git
+# Minh chứng làm việc nhóm và phân công thực hiện
 
-## Repository
+Nội dung phân công dưới đây tổng hợp các hạng mục và sản phẩm bàn giao của dự án.
 
-- Nhánh phát triển tích hợp: `feature/childstore-sprint-0`
-- Quy tắc commit: Jira key đầu commit.
-- Không có trailer `Co-authored-by: Copilot` trong commit của task.
+## 1. Thông tin thành viên nhóm
 
-## Phân công
+| STT | Họ và tên | MSSV | Mảng phụ trách chính |
+| :---: | :--- | :---: | :--- |
+| 1 | **Nguyễn Yến Nhi** | `4651050189` | Khởi tạo kho Git & hạ tầng dự án; quản lý danh mục sản phẩm đồ chơi & tìm kiếm/lọc đa tiêu chí; quản lý tồn kho, khóa đồng thời, nhập hàng, dữ liệu mẫu & cảnh báo sắp hết hàng; kiểm thử đồng thời, hiệu năng, bền vững dữ liệu & tự động hóa chạy kiểm thử kèm đo độ phủ; đồng bộ sơ đồ UML và biên soạn hướng dẫn cài đặt, sử dụng. |
+| 2 | **Võ Trần Trang Châu** | `4651050023` | Khung giao diện tiếng Việt & xử lý ngoại lệ; đăng nhập, đăng xuất & phân quyền bảo mật; thanh toán mô phỏng, giỏ hàng & xử lý chốt đơn tại quầy bán hàng; tra cứu lịch sử đơn hàng & kiểm soát quyền sở hữu; kiểm thử tích hợp end-to-end & ma trận phân quyền bảo mật; đồng bộ thông tin nhóm, báo cáo tổng kết, kịch bản trình diễn, rà soát bảo mật kho Git & đóng gói hồ sơ nộp bài. |
 
-- Nhi: catalog, inventory, nhập kho, EX-03, EX-04.
-- Châu: security, UI, giỏ hàng, thanh toán, đơn hàng, test tích hợp và tài liệu.
+## 2. Phân công công việc chi tiết theo hạng mục
 
-## Minh chứng
+| Mảng chức năng / Hạng mục | Nội dung công việc cụ thể (Thiết kế, Cài đặt, Giao diện & Kiểm thử) | Giai đoạn | Người phụ trách |
+| :--- | :--- | :---: | :--- |
+| Hạ tầng kho Git | Khởi tạo kho Git, thiết lập tệp `.gitignore` chặn thông tin nhạy cảm và tệp build, tạo các nhánh làm việc chính và ban hành quy ước đặt tên nhánh, thông điệp commit. | Sprint 0 | Nguyễn Yến Nhi (`4651050189`) |
+| Khởi tạo dự án & cơ sở dữ liệu | Tạo cấu hình Maven (`pom.xml`), Maven Wrapper và khung cấu trúc package; cấu hình kết nối PostgreSQL, tệp `.env.example` và các môi trường chạy (profile); viết kiểm thử khởi động ngữ cảnh Spring Boot và tích hợp Salespoint Framework. | Sprint 0 | Nguyễn Yến Nhi (`4651050189`) |
+| Khung giao diện & xử lý lỗi dùng chung | Xây dựng phân cấp ngoại lệ nghiệp vụ và bộ bắt, xử lý ngoại lệ tập trung (`GlobalExceptionHandler`); tạo tiện ích định dạng tiền tệ/ngày giờ (`FormatHelper`), bố cục giao diện Thymeleaf tiếng Việt dùng chung (`layout.html`) và các trang thông báo lỗi tiếng Việt (400, 403, 404, 409, 500); viết kiểm thử cho xử lý ngoại lệ và định dạng. | Sprint 0 | Võ Trần Trang Châu (`4651050023`) |
+| Tài khoản, xác thực & phân quyền | Cấu hình bảo mật Spring Security với phân quyền 3 lớp (URL, method và quyền sở hữu dữ liệu), bảo vệ CSRF và chống cố định phiên đăng nhập; xây dựng bộ khởi tạo tài khoản mẫu, điều hướng đăng nhập/đăng xuất và giao diện trang đăng nhập; viết kiểm thử tích hợp xác thực, đăng xuất, CSRF và phân quyền. | Sprint 0 | Võ Trần Trang Châu (`4651050023`) |
+| Mô hình & quản trị danh mục sản phẩm | Xây dựng các lớp nhóm đồ chơi, trạng thái sản phẩm, thực thể `ToyProduct` và repository lưu trữ; cài đặt form dữ liệu, dịch vụ thêm mới, cập nhật, kiểm tra hợp lệ và ngừng kinh doanh / mở bán lại theo cơ chế xóa mềm; cài đặt controller và giao diện quản lý, biểu mẫu sản phẩm; viết kiểm thử đơn vị và MVC cho toàn bộ thao tác quản trị. | Sprint 0 | Nguyễn Yến Nhi (`4651050189`) |
+| Xem danh mục, tìm kiếm & lọc đồ chơi | Xây dựng bộ tiêu chí lọc và logic tìm kiếm không phân biệt hoa/thường theo tên hoặc mã sản phẩm, lọc kết hợp theo nhóm đồ chơi, thương hiệu và độ tuổi phù hợp (bao gồm dạng `12+`); cài đặt controller và giao diện danh sách, chi tiết sản phẩm; viết kiểm thử tìm kiếm và bộ lọc đa tiêu chí. | Sprint 0 | Nguyễn Yến Nhi (`4651050189`) |
+| Xem tồn kho & khóa chống âm kho | Xây dựng repository khóa bản ghi tồn kho, DTO hiển thị và nghiệp vụ khóa, kiểm tra tồn kho theo thứ tự tránh khóa chéo; cài đặt đường dẫn xem tồn kho và giao diện danh sách tồn kho; viết kiểm thử tra cứu tồn kho và cơ chế khóa đồng thời. | Sprint 0 | Nguyễn Yến Nhi (`4651050189`) |
+| Nhập thêm hàng, lịch sử nhập & dữ liệu mẫu | Xây dựng thực thể, repository và nghiệp vụ ghi nhận phiếu nhập thêm hàng kèm lưu lịch sử bất biến; cài đặt đường dẫn và giao diện nhập hàng, xem lịch sử nhập kho; xây dựng bộ khởi tạo dữ liệu mẫu 15–20 đồ chơi hoạt động lũy đẳng; viết kiểm thử nghiệp vụ nhập kho, tính bất biến và dữ liệu mẫu. | Sprint 0 | Nguyễn Yến Nhi (`4651050189`) |
+| Cảnh báo sản phẩm sắp hết & hết hàng | Xây dựng mô hình mức độ cảnh báo, dữ liệu cảnh báo tồn thấp, dịch vụ lọc sản phẩm đang kinh doanh chạm ngưỡng cảnh báo và bộ đưa số lượng cảnh báo lên thanh điều hướng dùng chung; cài đặt đường dẫn và giao diện cảnh báo hàng sắp hết/hết hàng; viết kiểm thử luồng bật/tắt cảnh báo khi bán, nhập thêm hoặc mở bán lại. | Sprint 0 | Nguyễn Yến Nhi (`4651050189`) |
+| Thanh toán mô phỏng theo mẫu Strategy | Thiết kế giao diện chiến lược thanh toán mô phỏng, lớp phương thức thanh toán thẻ/chuyển khoản kế thừa Salespoint và các DTO yêu cầu/kết quả thanh toán (không nhận tổng tiền từ phía khách); cài đặt chiến lược thanh toán tiền mặt (tính tiền thối, kiểm tra thiếu tiền) và thẻ/chuyển khoản (sinh mã tham chiếu duy nhất, hỗ trợ giả lập thất bại); viết kiểm thử đơn vị và khả năng mở rộng phương thức mới. | Sprint 0 | Võ Trần Trang Châu (`4651050023`) |
+| Giỏ hàng phiên & tính tiền tại máy chủ | Xây dựng DTO dòng giỏ, tổng hợp giỏ hàng và nghiệp vụ thêm, cộng dồn, cập nhật, xóa sản phẩm trong giỏ phiên làm việc kết hợp tính lại tổng tiền Việt Nam Đồng hoàn toàn tại máy chủ; cài đặt các đường dẫn giỏ hàng và giao diện bảng giỏ hàng; viết kiểm thử chống giả mạo giá từ phía khách và ràng buộc số lượng hợp lệ. | Sprint 0 | Võ Trần Trang Châu (`4651050023`) |
+| Chốt đơn nguyên tử, lưu hóa đơn & trừ tồn | Cài đặt `SalesCheckoutFacade` điều phối giao dịch bán hàng nguyên tử (khóa tồn, tạo đơn, thanh toán mô phỏng, trừ tồn, hoàn tất hoặc hủy đơn và giữ nguyên giỏ khi lỗi); cài đặt đường dẫn xác nhận thanh toán, khu vực chọn phương thức thanh toán và đoạn JavaScript hỗ trợ ẩn/hiện tiền khách đưa, tính tiền thối tham khảo; viết kiểm thử luồng bán hàng thành công, thiếu tồn và lỗi thanh toán. | Sprint 0 | Võ Trần Trang Châu (`4651050023`) |
+| Tra cứu lịch sử đơn hàng & quyền sở hữu | Xây dựng các DTO tóm tắt/chi tiết đơn hàng và dịch vụ truy vấn có phân trang, lọc đơn theo vai trò và chặn nhân viên xem đơn của người khác; cài đặt controller và giao diện danh sách, chi tiết hóa đơn; viết kiểm thử phân tách dữ liệu theo vai trò, chặn xem chéo và giữ nguyên đơn giá tại thời điểm bán. | Sprint 0 | Võ Trần Trang Châu (`4651050023`) |
+| Đồng bộ thông tin nhóm vào tài liệu | Rà soát và cập nhật thống nhất thông tin nhóm 02 thành viên cùng phạm vi công việc trong `README.md`, tài liệu đặc tả yêu cầu (SRS) và tài liệu thiết kế (SDD), loại bỏ hoàn toàn các placeholder cũ. | Sprint 0 | Võ Trần Trang Châu (`4651050023`) |
+| Kiểm thử tích hợp End-to-End & bất biến | Viết kiểm thử tích hợp xuyên suốt 9 bước (đăng nhập, xem/lọc danh mục, giỏ hàng, thanh toán tiền mặt/thẻ, xem hóa đơn, bật cảnh báo tồn thấp, nhập hàng tắt cảnh báo, xem lại đơn cũ) và kiểm thử các bất biến liên phân hệ (ngừng bán khi đang nằm trong giỏ, thử lại sau lỗi thanh toán, xóa mềm). | Sprint 1 | Võ Trần Trang Châu (`4651050023`) |
+| Kiểm thử bảo mật, ma trận phân quyền & CSRF | Viết ma trận kiểm thử tự động cho toàn bộ 22 đường dẫn HTTP trên 3 vai trò (ẩn danh, nhân viên, quản lý), chặn gọi trực tiếp tầng service và yêu cầu thiếu CSRF token; kiểm thử băm mật khẩu BCrypt, cấu hình cookie/phiên đăng nhập và xác nhận trang lỗi không lộ thông tin kỹ thuật nội bộ. | Sprint 1 | Võ Trần Trang Châu (`4651050023`) |
+| Kiểm thử đồng thời, hiệu năng & bền vững | Viết kiểm thử đa luồng khi nhiều nhân viên mua đồng thời sản phẩm còn ít và mua chéo ngược thứ tự để xác nhận không bán vượt tồn, không xảy ra khóa chéo; viết kiểm thử đo hiệu năng p95 khi tìm kiếm/lọc và thanh toán trên dữ liệu lớn (500 sản phẩm, 5.000 đơn hàng) cùng kiểm thử tính bền vững dữ liệu sau khi khởi động lại ngữ cảnh. | Sprint 1 | Nguyễn Yến Nhi (`4651050189`) |
+| Tự động hóa kiểm thử & báo cáo kiểm thử | Cấu hình Surefire/Failsafe và JaCoCo để chạy toàn bộ kiểm thử và sinh báo cáo độ phủ chỉ với một lệnh (`./mvnw -B verify`); thực thi toàn bộ bộ test và biên soạn báo cáo kiểm thử dựa trên số liệu thực tế từ XML và báo cáo độ phủ. | Sprint 1 | Nguyễn Yến Nhi (`4651050189`) |
+| Đối chiếu & đồng bộ hồ sơ sơ đồ UML | Đối chiếu toàn bộ 08 sơ đồ PlantUML (Use Case, lớp phân tích, lớp thiết kế, trạng thái đơn hàng, kiến trúc phân hệ, ERD và 02 sơ đồ tuần tự) với mã nguồn thực tế, cập nhật cho khớp 1-1 và xuất lại đầy đủ ảnh PNG tương ứng. | Sprint 1 | Nguyễn Yến Nhi (`4651050189`) |
+| Hướng dẫn cài đặt, cấu hình & sử dụng | Biên soạn tài liệu hướng dẫn cài đặt, cấu hình môi trường, khởi tạo database, tài khoản mẫu và cách sử dụng hệ thống kèm kiểm chứng chạy lại từ đầu đến màn hình đăng nhập trong vòng 10 phút. | Sprint 1 | Nguyễn Yến Nhi (`4651050189`) |
+| Báo cáo tổng kết & kịch bản trình diễn | Biên soạn báo cáo tổng kết đồ án (kiến trúc, các mẫu thiết kế, quyết định kỹ thuật, hạn chế còn lại và giải đáp bộ 15 câu hỏi bảo vệ bám sát mã nguồn) cùng kịch bản trình diễn 7 bước bắt buộc, cảnh báo tồn, nhập hàng và lỗi thanh toán giả lập. | Sprint 1 | Võ Trần Trang Châu (`4651050023`) |
+| Rà soát bảo mật Git, xuất PDF & đóng gói nộp bài | Rà soát kho Git đảm bảo không rò rỉ tệp `.env`, mật khẩu hoặc khóa bí mật; hoàn thiện checklist phát hành, xuất các tài liệu báo cáo/sơ đồ sang định dạng PDF và tổng hợp minh chứng làm việc nhóm trên Git. | Sprint 1 | Võ Trần Trang Châu (`4651050023`) |
 
-Chạy:
+## 3. Tổ chức kho Git & lệnh kiểm tra minh chứng
+
+- **Các nhánh làm việc:** `main`, `dev`, `feature/childstore-sprint-0`, `feature/childstore-sprint-1`.
+- **Quy ước làm việc nhóm:** Chi tiết quy tắc đặt nhánh, thông điệp commit và kiểm tra trước khi commit nằm tại [GIT_CONVENTIONS.md](../plan/GIT_CONVENTIONS.md); không gắn trailer `Co-authored-by: Copilot` trong commit của nhóm.
+- **Lệnh kiểm tra lịch sử đóng góp trên Git:**
 
 ```powershell
 git --no-pager log --decorate --graph --oneline

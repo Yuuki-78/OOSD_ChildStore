@@ -1,4 +1,4 @@
-# Checklist Kiểm thử - Trang Châu
+# Checklist Kiểm thử — Võ Trần Trang Châu (4651050023)
 
 Checklist tổng được tách theo parent Jira để tránh lẫn giữa 2 lane.
 

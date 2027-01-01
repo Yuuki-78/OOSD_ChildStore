@@ -14,7 +14,7 @@
 | **Mã sản phẩm bàn giao** | `D01` — Báo cáo yêu cầu |
 | **Đề tài thực hiện** | **Đề tài số 16** — Quản lý cửa hàng đồ chơi trẻ em (*Đồ chơi lắp ráp, búp bê, trò chơi giáo dục*) |
 | **Đơn vị sử dụng / Khách hàng** | Chủ cửa hàng đồ chơi trẻ em **OOSD_ChildStore** |
-| **Nhóm phát triển** | Nhóm 02 sinh viên — Nhi và Châu (Học phần Phát triển phần mềm hướng đối tượng) |
+| **Nhóm phát triển** | Nhóm 02 sinh viên — Nguyễn Yến Nhi (`4651050189`) và Võ Trần Trang Châu (`4651050023`) (Học phần Phát triển phần mềm hướng đối tượng) |
 | **Phiên bản** | `1.4` (Chuẩn hóa bảng 2 cột gọn sạch cho FR, EX, NFR, QR) |
 | **Ngày phát hành** | `23/12/2026` |
 | **Chuẩn biên soạn** | IEEE Std 830-1998; ISO/IEC/IEEE 29148:2018; ISO/IEC 25010 |

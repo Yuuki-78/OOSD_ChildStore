@@ -8,5 +8,5 @@
 - [x] Lỗi 400/403/404/409/500 không lộ stack trace bí mật.
 - [x] Báo cáo, UML và tài liệu chạy ứng dụng đã tồn tại.
 - [ ] Xuất PDF D01/D02/D06 từ Markdown/PlantUML.
-- [ ] Xác nhận MSSV thực tế của Nhi và Châu.
+- [x] Xác nhận MSSV thực tế của Nguyễn Yến Nhi (`4651050189`) và Võ Trần Trang Châu (`4651050023`).
 - [ ] Gắn tag `v1.0.0` sau khi PDF và MSSV hoàn tất.
