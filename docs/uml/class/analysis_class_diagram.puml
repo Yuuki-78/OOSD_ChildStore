@@ -65,12 +65,15 @@ class "Tồn kho" as TonKho {
 
 class "Phiếu nhập hàng" as PhieuNhapHang {
     mãPhiếuNhập : Chuỗi
+    tênTàiKhoảnNgườiNhập : Chuỗi
+    sảnPhẩmNhập : SảnPhẩmĐồChơi
     sốLượngNhập : SốNguyên
     thờiĐiểmNhập : NgàyGiờ
     ghiChú : Chuỗi
 }
 
 class "Giỏ hàng" as GioHang {
+    lưuTrữTạmTrongPhiên : LuậnLý
     /tổngTiền : TiềnVND
     --
     thêmSảnPhẩm()
@@ -87,6 +90,7 @@ class "Mục giỏ hàng" as MucGioHang {
 class "Đơn hàng" as DonHang {
     mãĐơnHàng : Chuỗi
     thờiĐiểmTạo : NgàyGiờ
+    tàiKhoảnLập : TàiKhoảnNgườiDùng
     trạngThái : TrạngTháiĐơnHàng
     tổngTiền : TiềnVND
     --
@@ -143,10 +147,10 @@ together {
 }
 
 SanPhamDoChoi "1" -- "1" TonKho : theo dõi
-TaiKhoanNguoiDung "1" -- "0..*" PhieuNhapHang : lập
-SanPhamDoChoi "1" -- "0..*" PhieuNhapHang : được nhập trong
+TaiKhoanNguoiDung "1" -- "0..*" PhieuNhapHang : thực hiện
+SanPhamDoChoi "1" -- "0..*" PhieuNhapHang : được nhập
 
-TaiKhoanNguoiDung "1" -- "0..1" GioHang : sử dụng
+TaiKhoanNguoiDung "1" -- "0..1" GioHang : sở hữu trong phiên
 GioHang "1" *-- "0..*" MucGioHang : chứa
 MucGioHang "0..*" -- "1" SanPhamDoChoi : chọn
 
@@ -163,5 +167,11 @@ TheChuyenKhoanMoPhong -[hidden]d- NhomDoChoi
 VaiTro -[hidden]r- NhomDoChoi
 NhomDoChoi -[hidden]r- TrangThaiSanPham
 TrangThaiSanPham -[hidden]r- TrangThaiDonHang
+
+note bottom of GioHang
+  Giỏ hàng là dữ liệu tạm theo HttpSession.
+  Khi thanh toán thành công, giỏ được chuyển
+  thành Đơn hàng và làm trống.
+end note
 
 @enduml

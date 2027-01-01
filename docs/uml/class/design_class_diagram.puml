@@ -1,13 +1,13 @@
 @startuml design_class_diagram
-top to bottom direction
+left to right direction
 hide circle
 skinparam shadowing false
-skinparam dpi 130
+skinparam dpi 160
 skinparam classAttributeIconSize 0
 skinparam defaultFontName "DejaVu Sans"
-skinparam defaultFontSize 11
-skinparam nodesep 28
-skinparam ranksep 42
+skinparam defaultFontSize 10
+skinparam nodesep 35
+skinparam ranksep 45
 skinparam roundcorner 6
 
 skinparam package {
@@ -29,13 +29,13 @@ skinparam class {
     BorderColor #1E293B
     HeaderBackgroundColor #E2E8F0
     FontColor #0F172A
-    FontSize 11
-    AttributeFontSize 10
-    StereotypeFontSize 9
+    FontSize 10
+    AttributeFontSize 9
+    StereotypeFontSize 8
     ArrowColor #334155
 }
 
-package "sales" {
+package "presentation" {
     class "PosController" as PosCtrl {
         + cart(session, model) : String
         + addItem(productId, qty, session) : String
@@ -44,34 +44,79 @@ package "sales" {
         + checkout(paymentType, cashReceived, simulateFail, authentication, session) : String
     }
 
+    class "InventoryController" as InvCtrl
+    class "ProductController" as ProductCtrl
+    class "OrderController" as OrderCtrl
+
+    class "Map<String, Integer>" as SessionCart <<HttpSession>> {
+        <<implementation detail>>
+        - key : productId
+        - value : quantity
+    }
+}
+
+package "sales" #EEF2FF {
     class "SalesCheckoutFacade" as Facade <<Facade>> {
+        <<Context>>
         + addToCart(cart, productId, qty) : void
         + updateCartQuantity(cart, productId, qty) : void
         + removeFromCart(cart, productId) : void
         + buildCartSummary(cart) : CartSummaryView
         + checkout(cart, request, username) : Order
-        + clearCart(cart) : void
+    }
+
+    class "CartSummaryView" as CartSummary <<DTO>> {
+        - lines : List<CartLineView>
+        - totalVnd : BigDecimal
+    }
+
+    class "CartLineView" as CartLine <<DTO>> {
+        - productId : ProductIdentifier
+        - sku : String
+        - quantity : int
+        - unitPriceVnd : BigDecimal
+        - lineTotalVnd : BigDecimal
     }
 }
 
 package "sales.payment" {
     interface "SimulatedPaymentStrategy" as PayStrategy <<Strategy>> {
+        <<Strategy>>
         + supports(type : PaymentType) : boolean
         + process(amount, req) : PaymentResult
     }
 
     class "CashPaymentStrategy" as CashStrat {
+        <<ConcreteStrategy>>
         + supports(type : PaymentType) : boolean
         + process(amount, req) : PaymentResult
     }
 
     class "CardTransferPaymentStrategy" as CardStrat {
+        <<ConcreteStrategy>>
         + supports(type : PaymentType) : boolean
         + process(amount, req) : PaymentResult
     }
 
     class "CardTransferPaymentMethod" as CardMethod {
         - referenceCode : String
+    }
+
+    enum "PaymentType" as PaymentType <<enumeration>> {
+        CASH
+        CARD_TRANSFER
+    }
+
+    class "CheckoutRequest" as CheckoutRequest <<DTO>> {
+        - paymentType : PaymentType
+        - cashReceivedVnd : BigDecimal
+        - simulateFail : boolean
+    }
+
+    class "PaymentResult" as PaymentResult <<DTO>> {
+        - success : boolean
+        - referenceCode : String
+        - paymentMethod : PaymentMethod
     }
 }
 
@@ -81,6 +126,9 @@ package "order" {
         + findOrdersForUser(user, pageable) : Page<OrderSummaryView>
         + findOrderDetailForUser(id, user, authentication) : OrderDetailView
     }
+
+    class "OrderSummaryView" as OrderSummary <<DTO>>
+    class "OrderDetailView" as OrderDetail <<DTO>>
 }
 
 package "catalog" {
@@ -102,6 +150,7 @@ package "catalog" {
     }
 
     interface "ToyCatalogRepository" as ToyCatRepo {
+        <<Repository>>
         + findBySku(sku) : Optional<ToyProduct>
         + findBySkuIgnoreCase(sku) : Optional<ToyProduct>
         + findByStatus(status) : Streamable<ToyProduct>
@@ -128,7 +177,13 @@ package "inventory" {
     }
 
     interface "StockImportRepository" as ImportRepo {
+        <<Repository>>
         + findAllByOrderByImportedAtDesc() : List
+    }
+
+    interface "UniqueInventoryItemRepository" as UniqueInvRepo {
+        <<Repository>>
+        + lockByProductIds(ids) : List<UniqueInventoryItem>
     }
 
     class "InventoryService" as InvService {
@@ -146,29 +201,40 @@ package "Salespoint Framework" <<framework>> {
     class "UniqueInventoryItem" as SP_InvItem
     class "OrderManagement<T>" as SP_OrderMgmt
     class "Order" as SP_Order
-    class "Cart" as SP_Cart
     interface "UserAccountManagement" as SP_UserMgmt
     abstract class "PaymentMethod" as SP_PayMethod
     class "Cash" as SP_Cash
     class "UserAccount" as SP_User
 }
 
-PosCtrl --> Facade
-Facade --> PayStrategy
+PosCtrl --> Facade : client
+PosCtrl --> SessionCart : use HttpSession
+Facade --> CartSummary : creates
+Facade --> CartLine : creates
+Facade --> CheckoutRequest : receives
+Facade --> PayStrategy : select strategy
 Facade --> ToyCatRepo
 Facade --> InvService
+Facade --> UniqueInvRepo
 Facade --> SP_OrderMgmt
 Facade --> SP_UserMgmt
+Facade --> PaymentResult
 
-CashStrat ..|> PayStrategy
-CardStrat ..|> PayStrategy
-CashStrat ..> SP_Cash
-CardStrat ..> CardMethod
+CashStrat ..|> PayStrategy : implements
+CardStrat ..|> PayStrategy : implements
+CashStrat ..> SP_Cash : returns
+CardStrat ..> CardMethod : creates
 CardMethod --|> SP_PayMethod
+PayStrategy ..> PaymentResult
+PayStrategy ..> CheckoutRequest
+CashStrat ..> PaymentType
+CardStrat ..> PaymentType
 
+OrderCtrl --> OrderQrySvc
 OrderQrySvc --> SP_OrderMgmt
-OrderQrySvc --> SP_Order
 OrderQrySvc --> SP_User
+OrderQrySvc --> OrderSummary
+OrderQrySvc --> OrderDetail
 
 ProductService --> ToyCatRepo
 ProductService --> SP_Inventory
@@ -176,14 +242,40 @@ ToyProduct --|> SP_Product
 ToyCatRepo --|> SP_Catalog
 
 InvService --> SP_Inventory
+InvService --> UniqueInvRepo
 InvService --> ToyCatRepo
 InvService --> ImportRepo
 ImportRec --> ToyProduct
 SP_InvItem --> SP_Product
+UniqueInvRepo --|> SP_Inventory
+
+ProductCtrl --> ProductService
+ProductCtrl --> ToyCatRepo
+InvCtrl --> InvService
+InvCtrl --> ToyCatRepo
 
 Facade -[hidden]d- ProductService
 OrderQrySvc -[hidden]d- InvService
 ProductService -[hidden]d- SP_Catalog
 InvService -[hidden]d- SP_Inventory
+
+note top of Facade
+  FACADE PATTERN
+  Điều phối Catalog, Inventory,
+  User, Order và Payment
+  sau một điểm vào duy nhất.
+end note
+
+note top of PayStrategy
+  STRATEGY PATTERN
+  Facade chọn concrete strategy
+  theo PaymentType.
+end note
+
+note top of ToyCatRepo
+  REPOSITORY PATTERN
+  Repository do Spring Data/Salespoint
+  cung cấp và mở rộng cho nghiệp vụ.
+end note
 
 @enduml
